@@ -1,0 +1,124 @@
+'use client';
+
+import { useState } from 'react';
+import { formatPrice, products, type Product } from '@/data/site';
+import { useCart } from './CartProvider';
+import SeriCard from './SeriCard';
+
+const WHATSAPP = process.env.NEXT_PUBLIC_WHATSAPP ?? '';
+
+function ProductCard({ p }: { p: Product }) {
+  const { add } = useCart();
+  const [size, setSize] = useState(p.sizes?.[0]);
+  return (
+    <SeriCard
+      image={p.image}
+      alt={p.name}
+      placeholder={p.image ? undefined : `Foto ${p.name.toLowerCase()}`}
+      ratio="4 / 5"
+      className={`product${p.soldOut ? ' sold-out' : ''}`}
+    >
+      <span className="kind">{p.kind}</span>
+      <h2>{p.name}</h2>
+      <span className="price">{p.soldOut ? 'Agotado' : formatPrice(p.price)}</span>
+      {p.sizes && !p.soldOut && (
+        <label>
+          Talle
+          <select value={size} onChange={(e) => setSize(e.target.value)}>
+            {p.sizes.map((s) => <option key={s}>{s}</option>)}
+          </select>
+        </label>
+      )}
+      {p.soldOut ? (
+        <button type="button" className="btn-solid" disabled>Sin stock</button>
+      ) : (
+        <button type="button" className="btn-solid" onClick={() => add(p.id, size)}>Agregar al carrito</button>
+      )}
+    </SeriCard>
+  );
+}
+
+function CartPanel({ mpEnabled }: { mpEnabled: boolean }) {
+  const { lines, count, total, remove } = useCart();
+  const [paying, setPaying] = useState(false);
+  const [error, setError] = useState('');
+
+  const lineText = (l: (typeof lines)[number]) => `${l.product.name}${l.size ? ` (talle ${l.size})` : ''}`;
+
+  const whatsappHref = (() => {
+    const list = lines.map((l) => `• ${l.qty} x ${lineText(l)}`).join('\n');
+    const msg = `Hola! Quiero hacer este pedido en la tienda de Señorita Miel:\n${list}${total != null ? `\nTotal: ${formatPrice(total)}` : ''}`;
+    return `https://wa.me/${WHATSAPP}?text=${encodeURIComponent(msg)}`;
+  })();
+
+  const payWithMercadoPago = async () => {
+    setPaying(true);
+    setError('');
+    try {
+      const res = await fetch('/api/checkout', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ items: lines.map((l) => ({ id: l.product.id, size: l.size, qty: l.qty })) }),
+      });
+      const data = await res.json();
+      if (!res.ok || !data.url) throw new Error(data.error || 'No se pudo iniciar el pago');
+      window.location.href = data.url;
+    } catch (e) {
+      setError(e instanceof Error ? e.message : 'No se pudo iniciar el pago');
+      setPaying(false);
+    }
+  };
+
+  return (
+    <aside className="cart" id="carrito" aria-live="polite">
+      <h2>Tu carrito</h2>
+      <p className="count">{count} producto(s)</p>
+      {lines.length === 0 ? (
+        <p className="empty">Todavía no agregaste nada.</p>
+      ) : (
+        <ul>
+          {lines.map((l) => (
+            <li key={l.key}>
+              <span>{lineText(l)}</span>
+              <span className="qty">
+                x{l.qty}
+                <button type="button" onClick={() => remove(l.key)} aria-label={`Quitar uno de ${lineText(l)}`}>−</button>
+              </span>
+            </li>
+          ))}
+        </ul>
+      )}
+      <div className="total"><span>Total</span><span>{total == null ? '$ [total]' : formatPrice(total)}</span></div>
+      <div className="actions">
+        {mpEnabled && (
+          <button type="button" className="btn btn-solid" onClick={payWithMercadoPago} disabled={!lines.length || paying || total == null}>
+            {paying ? 'Abriendo Mercado Pago…' : 'Pagar con Mercado Pago'}
+          </button>
+        )}
+        {lines.length && WHATSAPP ? (
+          <a className="btn" href={whatsappHref} target="_blank" rel="noopener noreferrer">Pedir por WhatsApp</a>
+        ) : (
+          <button type="button" className="btn" disabled>Pedir por WhatsApp</button>
+        )}
+      </div>
+      {error && <p className="error">{error}</p>}
+      <p className="note">Envío a todo el país por correo o retiro sin cargo en Luján.</p>
+    </aside>
+  );
+}
+
+export default function Store({ mpEnabled }: { mpEnabled: boolean }) {
+  return (
+    <div className="store-layout">
+      <div className="products">
+        {products.map((p) => <ProductCard key={p.id} p={p} />)}
+      </div>
+      <CartPanel mpEnabled={mpEnabled} />
+    </div>
+  );
+}
+
+export function CartPill() {
+  const { count } = useCart();
+  return <a className="cart-pill" href="#carrito">Carrito ({count})</a>;
+}

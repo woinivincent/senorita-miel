@@ -1,0 +1,39 @@
+import type { Metadata } from 'next';
+import type { ReactNode } from 'react';
+import { CartProvider } from '@/components/CartProvider';
+import { SeriFilter } from '@/components/SeriCard';
+import './globals.css';
+
+export const metadata: Metadata = {
+  metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL || 'http://localhost:3000'),
+  title: 'Señorita Miel',
+  description: 'Rock alternativo de Luján, Buenos Aires. Nuevo disco: Algo que se quiere meter en mí a la fuerza.',
+  icons: { icon: '/img/logo.svg' },
+  openGraph: {
+    title: 'Señorita Miel',
+    description: 'Nuevo disco: Algo que se quiere meter en mí a la fuerza.',
+    images: ['/img/cover.jpg'],
+    locale: 'es_AR',
+    type: 'website',
+  },
+};
+
+export default function RootLayout({ children }: { children: ReactNode }) {
+  return (
+    <html lang="es">
+      <head>
+        <link rel="preconnect" href="https://fonts.googleapis.com" />
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="" />
+        {/* eslint-disable-next-line @next/next/no-page-custom-font */}
+        <link
+          rel="stylesheet"
+          href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400&family=IBM+Plex+Sans:wght@300;400;500;600;700&display=swap"
+        />
+      </head>
+      <body>
+        <SeriFilter />
+        <CartProvider>{children}</CartProvider>
+      </body>
+    </html>
+  );
+}

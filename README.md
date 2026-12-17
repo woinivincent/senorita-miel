@@ -1,1 +1,55 @@
-# senorita-miel
+# Señorita Miel — sitio web
+
+Sitio de la banda: Home con el disco, videos, fechas y banda, y una tienda de merch con carrito.
+Hecho con Next.js 14 (App Router), TypeScript y Three.js.
+
+## Correrlo
+
+```bash
+npm install
+cp .env.example .env.local   # completar los datos
+npm run dev                  # http://localhost:3000
+```
+
+Para producción: `npm run build` y `npm start`, o subirlo a Vercel tal cual.
+
+## Qué se edita y dónde
+
+Todo el contenido está en **`src/data/site.ts`**:
+
+- `tracks`: temas del disco, duraciones y links de Spotify. Las duraciones también ubican la púa del vinilo en el surco de cada tema.
+- `panels`: las secciones a pantalla completa de los videos ("Encuentro violento", "Luna de nylon"). Para sumar otra, agregá un elemento.
+- `videos`, `releases`: tarjetas de videos y lanzamientos anteriores.
+- `shows`: fechas. Si la lista queda vacía, se muestra "Pronto anunciamos fechas". `tickets` es el link a la venta de entradas.
+- `members`, `bio`: la sección Banda.
+- `products`: la tienda. `price` va en pesos (mientras esté en `null` se muestra "$ [precio]" y no se puede pagar con Mercado Pago). `image` es la foto en `public/img/`; sin foto se ve un recuadro con el nombre. `featured: true` lo muestra en la Home. `soldOut: true` lo marca agotado.
+- `links`: Instagram, YouTube, Spotify y el mail de prensa.
+
+Las imágenes están en `public/img/`. El logo es `logo.svg` (vector, color hueso). `logo-live-session.svg` es el nombre dibujado a mano de la tapa de Live Session, por si lo quieren usar.
+
+## Cobros
+
+El carrito sirve para las dos opciones, y se puede usar una sola o las dos:
+
+- **WhatsApp**: poné el número en `NEXT_PUBLIC_WHATSAPP` (con código de país, sin `+`). El botón arma el mensaje con el pedido y los talles.
+- **Mercado Pago (Checkout Pro)**: poné el Access Token de la cuenta de la banda en `MP_ACCESS_TOKEN` y la URL del sitio en `NEXT_PUBLIC_SITE_URL`. El botón aparece solo si hay token. Los precios se toman siempre del servidor (`src/data/site.ts`), no del navegador. Después del pago, Mercado Pago vuelve a `/tienda?pago=ok|pendiente|error` y se muestra el aviso.
+
+Las variables `NEXT_PUBLIC_*` se leen al compilar: si las cambiás, volvé a correr el build.
+
+## Efectos
+
+- `BurnCanvas`: el cursor quema la foto (portada y secciones de video). En la portada además está el "sol" fijo arriba a la derecha.
+- `SmokeCanvas` + CSS en `globals.css`: las secciones a pantalla completa se apilan y la anterior se hunde en 3D al bajar, con humo en el borde.
+- `MusicSection`: vinilo 3D que sale de la funda; al pasar por un tema, la púa va a su surco.
+- `FisheyePhoto`: lente ojo de pez sobre la foto de la banda, sigue al mouse.
+- `SeriCard`: hover de "serigrafía corrida" en todas las tarjetas.
+- Intro: el título del disco entra a golpes y se quema.
+
+Todo respeta "reducir movimiento" del sistema (queda un cuadro fijo) y, si el navegador no tiene WebGL, se ven las fotos sin efecto. Las animaciones ligadas al scroll usan `animation-timeline`, que hoy funciona en Chrome y Edge; en Safari y Firefox la página se ve igual, sin ese apilado.
+
+## Pendiente
+
+- Fotos del merch, precios, talles y stock.
+- Links reales de Instagram y YouTube, y mail de prensa.
+- Conectar el formulario de novedades del pie a la lista de correo que usen (`src/components/Footer.tsx`).
+- Confirmar con Melina Zapatelli el uso de sus fotos en el sitio.
