@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { formatPrice, products, type Product } from '@/data/site';
 import { useCart } from './CartProvider';
 import SeriCard from './SeriCard';
@@ -107,7 +107,22 @@ function CartPanel({ mpEnabled }: { mpEnabled: boolean }) {
   );
 }
 
-export default function Store({ mpEnabled }: { mpEnabled: boolean }) {
+// After an approved Mercado Pago payment the cart is emptied once, so it can't be paid twice.
+// The ?pago=ok is then dropped from the address, so reloading the page doesn't empty a new cart.
+function useClearWhenPaid(paid: boolean) {
+  const { ready, clear } = useCart();
+  useEffect(() => {
+    if (!paid || !ready) return;
+    clear();
+    const url = new URL(window.location.href);
+    url.searchParams.delete('pago');
+    window.history.replaceState(null, '', url.pathname + url.search + url.hash);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [paid, ready]);
+}
+
+export default function Store({ mpEnabled, paid = false }: { mpEnabled: boolean; paid?: boolean }) {
+  useClearWhenPaid(paid);
   return (
     <div className="store-layout">
       <div className="products">

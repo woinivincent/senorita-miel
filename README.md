@@ -20,7 +20,7 @@ Todo el contenido está en **`src/data/site.ts`**:
 - `tracks`: temas del disco, duraciones y links de Spotify. Las duraciones también ubican la púa del vinilo en el surco de cada tema.
 - `panels`: las secciones a pantalla completa de los videos ("Encuentro violento", "Luna de nylon"). Para sumar otra, agregá un elemento.
 - `videos`, `releases`: tarjetas de videos y lanzamientos anteriores.
-- `shows`: fechas. Si la lista queda vacía, se muestra "Pronto anunciamos fechas". `tickets` es el link a la venta de entradas.
+- `shows`: fechas. Si la lista queda vacía, se muestra "Pronto anunciamos fechas". `tickets` es el link a la venta de entradas; si una fecha no lo tiene, no se muestra el botón "Entradas".
 - `members`, `bio`: la sección Banda.
 - `products`: la tienda. `price` va en pesos (mientras esté en `null` se muestra "$ [precio]" y no se puede pagar con Mercado Pago). `image` es la foto en `public/img/`; sin foto se ve un recuadro con el nombre. `featured: true` lo muestra en la Home. `soldOut: true` lo marca agotado.
 - `links`: Instagram, YouTube, Spotify y el mail de prensa.
@@ -32,14 +32,14 @@ Las imágenes están en `public/img/`. El logo es `logo.svg` (vector, color hues
 El carrito sirve para las dos opciones, y se puede usar una sola o las dos:
 
 - **WhatsApp**: poné el número en `NEXT_PUBLIC_WHATSAPP` (con código de país, sin `+`). El botón arma el mensaje con el pedido y los talles.
-- **Mercado Pago (Checkout Pro)**: poné el Access Token de la cuenta de la banda en `MP_ACCESS_TOKEN` y la URL del sitio en `NEXT_PUBLIC_SITE_URL`. El botón aparece solo si hay token. Los precios se toman siempre del servidor (`src/data/site.ts`), no del navegador. Después del pago, Mercado Pago vuelve a `/tienda?pago=ok|pendiente|error` y se muestra el aviso.
+- **Mercado Pago (Checkout Pro)**: poné el Access Token de la cuenta de la banda en `MP_ACCESS_TOKEN` y la URL del sitio en `NEXT_PUBLIC_SITE_URL`. El botón aparece solo si hay token. Los precios se toman siempre del servidor (`src/data/site.ts`), no del navegador. Después del pago, Mercado Pago vuelve a `/tienda?pago=ok|pendiente|error` y se muestra el aviso; con `pago=ok` el carrito se vacía. Mercado Pago no pide la dirección de envío: la banda recibe el email del comprador y el talle va en el nombre del producto. Si hay número de WhatsApp, el aviso de pago aprobado invita a mandar nombre y dirección por ahí.
 
 Las variables `NEXT_PUBLIC_*` se leen al compilar: si las cambiás, volvé a correr el build.
 
 ## Efectos
 
 - `BurnCanvas`: el cursor quema la foto (portada y secciones de video). En la portada además está el "sol" fijo arriba a la derecha.
-- `SmokeCanvas` + CSS en `globals.css`: las secciones a pantalla completa se apilan y la anterior se hunde en 3D al bajar, con humo en el borde.
+- `SmokeCanvas` + CSS en `globals.css` y `stackCss()` en `src/app/page.tsx`: las secciones a pantalla completa se apilan y la anterior se hunde en 3D al bajar, con humo en el borde.
 - `MusicSection`: vinilo 3D que sale de la funda; al pasar por un tema, la púa va a su surco.
 - `FisheyePhoto`: lente ojo de pez sobre la foto de la banda, sigue al mouse.
 - `SeriCard`: hover de "serigrafía corrida" en todas las tarjetas.
@@ -51,5 +51,5 @@ Todo respeta "reducir movimiento" del sistema (queda un cuadro fijo) y, si el na
 
 - Fotos del merch, precios, talles y stock.
 - Links reales de Instagram y YouTube, y mail de prensa.
-- Conectar el formulario de novedades del pie a la lista de correo que usen (`src/components/Footer.tsx`).
+- Conectar el formulario de novedades del pie a la lista de correo que usen (`src/components/Footer.tsx`). Mientras no esté conectado queda oculto: cuando lo esté, poner `NEWSLETTER_ENABLED = true`.
 - Confirmar con Melina Zapatelli el uso de sus fotos en el sitio.

@@ -11,8 +11,12 @@ const notices: Record<string, string> = {
   error: 'El pago no se pudo completar. Podés intentar de nuevo o pedir por WhatsApp.',
 };
 
-export default function Tienda({ searchParams }: { searchParams: { pago?: string } }) {
-  const notice = searchParams.pago ? notices[searchParams.pago] : undefined;
+const WHATSAPP = process.env.NEXT_PUBLIC_WHATSAPP ?? '';
+
+export default function Tienda({ searchParams }: { searchParams: { pago?: string | string[] } }) {
+  const pago = typeof searchParams.pago === 'string' ? searchParams.pago : undefined;
+  const notice = pago ? notices[pago] : undefined;
+  const paid = pago === 'ok';
   return (
     <>
       <header className="store-header">
@@ -32,8 +36,18 @@ export default function Tienda({ searchParams }: { searchParams: { pago?: string
         <p className="label" style={{ margin: '0 0 8px', fontSize: 14, letterSpacing: '0.12em' }}>Tienda oficial</p>
         <h1>Merch</h1>
         <p className="lead">Todo lo que comprás acá va directo a la banda. Envíos a todo el país y retiro en Luján.</p>
-        {notice && <p role="status" style={{ marginTop: 24, padding: '14px 18px', border: '1px solid var(--ochre)' }}>{notice}</p>}
-        <Store mpEnabled={Boolean(process.env.MP_ACCESS_TOKEN)} />
+        {notice && (
+          <p role="status" style={{ marginTop: 24, padding: '14px 18px', border: '1px solid var(--ochre)' }}>
+            {notice}
+            {paid && WHATSAPP && (
+              <>
+                {' '}Si querés adelantarte, mandanos tu nombre y dirección de envío{' '}
+                <a href={`https://wa.me/${WHATSAPP}?text=${encodeURIComponent('Hola! Ya pagué mi pedido en la tienda. Mi nombre y dirección de envío son: ')}`} target="_blank" rel="noopener noreferrer">por WhatsApp</a>.
+              </>
+            )}
+          </p>
+        )}
+        <Store mpEnabled={Boolean(process.env.MP_ACCESS_TOKEN)} paid={paid} />
       </main>
 
       <Footer />

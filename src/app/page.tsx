@@ -8,10 +8,25 @@ import SmokeCanvas from '@/components/SmokeCanvas';
 import StackRoot from '@/components/StackRoot';
 import { album, bio, formatPrice, links, members, panels, products, shows, videos } from '@/data/site';
 
+// The stacked panels: each section sinks back while the next one slides over it.
+// Built from `panels`, so adding a panel in src/data/site.ts is enough.
+function stackCss() {
+  const ids = ['inicio', ...panels.map((p) => p.id), 'musica'].map((id) => id.replace(/[^a-zA-Z0-9_-]/g, ''));
+  const tl = (i: number) => `--p${i}`;
+  const rules = [
+    `.stack-on .stack { timeline-scope: ${ids.slice(1).map((_, i) => tl(i + 1)).join(', ')}; }`,
+    ...ids.slice(1).map((id, i) => `.stack-on #${id} { view-timeline-name: ${tl(i + 1)}; }`),
+    `.stack-on .push { animation: push linear both; animation-timeline: ${tl(1)}; animation-range: entry 0% entry 65%; }`,
+    ...ids.slice(0, -1).map((id, i) => `.stack-on #${id} { animation: sink linear both; animation-timeline: ${tl(i + 1)}; animation-range: entry 0% entry 100%; }`),
+  ];
+  return `@supports (animation-timeline: view()) { @media (prefers-reduced-motion: no-preference) {\n${rules.join('\n')}\n} }`;
+}
+
 export default function Home() {
   const featured = products.filter((p) => p.featured);
   return (
     <StackRoot>
+      <style dangerouslySetInnerHTML={{ __html: stackCss() }} />
       <header className="site-header">
         <nav>
           <a href="#inicio" className="logo-link" aria-label="Señorita Miel, inicio">
@@ -116,7 +131,7 @@ export default function Home() {
                   <span className="date">{s.date}</span>
                   <span className="city">{s.city}</span>
                   <span className="venue">{s.venue}</span>
-                  <a className="btn btn-sm" href={s.tickets ?? '#fechas'}>Entradas</a>
+                  {s.tickets && <a className="btn btn-sm" href={s.tickets}>Entradas</a>}
                 </div>
               ))}
             </div>

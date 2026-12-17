@@ -238,15 +238,9 @@ img { display: block; max-width: 100%; }
 @supports (animation-timeline: view()) {
   @keyframes sink { to { transform: perspective(1400px) rotateX(9deg) scale(0.86) translateY(-3%); filter: brightness(0.22); } }
   @keyframes push { to { transform: perspective(700px) translateZ(520px); opacity: 0; filter: blur(8px); } }
-  .stack-on .stack { timeline-scope: --p2, --p3, --p4; }
   .stack-on .stk { position: sticky; top: 0; transform-origin: 50% 0%; }
-  .stack-on #encuentro { view-timeline-name: --p2; }
-  .stack-on #luna { view-timeline-name: --p3; }
-  .stack-on #musica { view-timeline-name: --p4; position: relative; background: var(--black); }
-  .stack-on .push { animation: push linear both; animation-timeline: --p2; animation-range: entry 0% entry 65%; }
-  .stack-on #inicio { animation: sink linear both; animation-timeline: --p2; animation-range: entry 0% entry 100%; }
-  .stack-on #encuentro { animation: sink linear both; animation-timeline: --p3; animation-range: entry 0% entry 100%; }
-  .stack-on #luna { animation: sink linear both; animation-timeline: --p4; animation-range: entry 0% entry 100%; }
+  .stack-on #musica { position: relative; background: var(--black); }
+  /* The timelines and the sink animation of each panel are generated from `panels` in src/app/page.tsx. */
 }
 
 @media (max-width: 720px) {
@@ -260,7 +254,7 @@ img { display: block; max-width: 100%; }
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
   .stack-on .fx-intro { display: none; }
-  .rv, .bob, .intro, .intro2, .flip, .stack-on .push, .stack-on #inicio, .stack-on #encuentro, .stack-on #luna { animation: none; }
+  .rv, .bob, .intro, .intro2, .flip, .stack-on .push, .stack-on .stk { animation: none; }
   .btn, .row, .prod, .seri img { transition: none !important; animation: none !important; }
   .prod:hover, .prod:focus-visible, .prod:focus-within { transform: none; }
   .prod:hover .seri img.ghost, .prod:focus-visible .seri img.ghost { transform: translate(8px, -6px); }

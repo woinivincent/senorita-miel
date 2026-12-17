@@ -3,6 +3,11 @@
 import { useState } from 'react';
 import { links } from '@/data/site';
 
+// The newsletter form stays hidden until it's connected to a real mailing list
+// (Mailchimp, Brevo, a sheet...): otherwise it would tell people they signed up and lose their email.
+// To turn it on: send the email to the list in onSubmit, then set this to true.
+const NEWSLETTER_ENABLED = false;
+
 export default function Footer() {
   const [sent, setSent] = useState(false);
   return (
@@ -19,11 +24,10 @@ export default function Footer() {
           <a href={links.youtube}>YouTube</a>
           <a href={links.spotify}>Spotify</a>
         </div>
-        {sent ? (
+        {!NEWSLETTER_ENABLED ? null : sent ? (
           <p style={{ margin: 0, color: 'var(--bone)' }}>Listo, te avisamos de las novedades.</p>
         ) : (
-          // TODO: conectar a la lista de correo que usen (Mailchimp, Brevo, una planilla...).
-          <form className="newsletter" onSubmit={(e) => { e.preventDefault(); setSent(true); }}>
+          <form className="newsletter" onSubmit={(e) => { e.preventDefault(); /* TODO: mandar el email a la lista de correo */ setSent(true); }}>
             <label className="sr-only" htmlFor="nl">Email para novedades</label>
             <input id="nl" type="email" required placeholder="Tu email para novedades" />
             <button type="submit">Suscribirme</button>

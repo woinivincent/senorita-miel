@@ -40,14 +40,17 @@ export default function MusicSection() {
     const c = document.createElement('canvas');
     c.width = c.height = 1024;
     const g = c.getContext('2d')!;
-    g.fillStyle = '#0b0b0a'; g.fillRect(0, 0, 1024, 1024);
-    for (let r = 505; r > 190; r -= 3) { g.strokeStyle = r % 2 ? '#1a1917' : '#0f0f0d'; g.lineWidth = 1.6; g.beginPath(); g.arc(512, 512, r, 0, Math.PI * 2); g.stroke(); }
-    g.fillStyle = '#ECE7DC'; g.beginPath(); g.arc(512, 512, 175, 0, Math.PI * 2); g.fill();
-    g.fillStyle = '#0B0A09'; g.textAlign = 'center';
-    g.font = '500 30px "IBM Plex Sans", Arial, sans-serif'; g.fillText('S E Ñ O R I T A   M I E L', 512, 436);
-    g.font = '300 26px "IBM Plex Sans", Arial, sans-serif'; g.fillText('ALGO QUE SE QUIERE METER', 512, 600);
-    g.fillText('EN MÍ A LA FUERZA', 512, 634);
-    g.beginPath(); g.arc(512, 512, 10, 0, Math.PI * 2); g.fill();
+    const paintLabel = () => {
+      g.fillStyle = '#0b0b0a'; g.fillRect(0, 0, 1024, 1024);
+      for (let r = 505; r > 190; r -= 3) { g.strokeStyle = r % 2 ? '#1a1917' : '#0f0f0d'; g.lineWidth = 1.6; g.beginPath(); g.arc(512, 512, r, 0, Math.PI * 2); g.stroke(); }
+      g.fillStyle = '#ECE7DC'; g.beginPath(); g.arc(512, 512, 175, 0, Math.PI * 2); g.fill();
+      g.fillStyle = '#0B0A09'; g.textAlign = 'center';
+      g.font = '500 30px "IBM Plex Sans", Arial, sans-serif'; g.fillText('S E Ñ O R I T A   M I E L', 512, 436);
+      g.font = '300 26px "IBM Plex Sans", Arial, sans-serif'; g.fillText('ALGO QUE SE QUIERE METER', 512, 600);
+      g.fillText('EN MÍ A LA FUERZA', 512, 634);
+      g.beginPath(); g.arc(512, 512, 10, 0, Math.PI * 2); g.fill();
+    };
+    paintLabel();
     const tex = new THREE.CanvasTexture(c);
     tex.colorSpace = THREE.SRGBColorSpace;
     tex.anisotropy = 4;
@@ -134,8 +137,20 @@ export default function MusicSection() {
       holder.rotation.x += ((still ? 0 : tilt.x) - holder.rotation.x) * 0.06;
       holder.rotation.y += ((still ? 0 : tilt.y) - holder.rotation.y) * 0.06;
     };
+    // The label is drawn before IBM Plex may have loaded: paint it again once the font is ready.
+    let alive = true;
+    Promise.all([
+      document.fonts?.load('500 30px "IBM Plex Sans"'),
+      document.fonts?.load('300 26px "IBM Plex Sans"'),
+    ]).then(() => {
+      if (!alive) return;
+      paintLabel();
+      tex.needsUpdate = true;
+      s.kick();
+    }).catch(() => { /* keep the fallback font */ });
+
     s.size();
-    return () => { kick.current = () => {}; s.dispose(); };
+    return () => { alive = false; kick.current = () => {}; s.dispose(); };
   }, []);
 
   useEffect(() => { if (prefersReducedMotion()) kick.current(); }, []);
