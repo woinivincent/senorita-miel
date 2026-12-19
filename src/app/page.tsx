@@ -12,6 +12,15 @@ import StoreCarousel from '@/components/StoreCarousel';
 import { introLines } from '@/lib/content';
 import { getContent } from '@/lib/content-store';
 
+const MENU: [string, string][] = [
+  ['#musica', 'Música'],
+  ['#live', 'Live Session'],
+  ['#fechas', 'Fechas'],
+  ['/tienda', 'Tienda'],
+  ['#banda', 'Banda'],
+  ['#contacto', 'Contacto'],
+];
+
 export default async function Home() {
   const c = await getContent();
   const { album, links, live: liveSession, band } = c;
@@ -24,13 +33,16 @@ export default async function Home() {
           <a href="#inicio" className="logo-link" aria-label="Señorita Miel, inicio">
             <img src="/img/logo.svg" alt="Señorita Miel" />
           </a>
+          {/* On phones the menu is a belt that moves by itself, like the store carousel:
+              the links go twice so it loops; the copy is hidden from screen readers and skipped by Tab. */}
           <div className="menu">
-            <a href="#musica">Música</a>
-            <a href="#live">Live Session</a>
-            <a href="#fechas">Fechas</a>
-            <a href="/tienda">Tienda</a>
-            <a href="#banda">Banda</a>
-            <a href="#contacto">Contacto</a>
+            <div className="menu-track">
+              {[0, 1].map((copy) => (
+                <div key={copy} className={`menu-set${copy ? ' copy' : ''}`} {...((copy ? { 'aria-hidden': true, inert: '' } : {}) as object)}>
+                  {MENU.map(([href, label]) => <a key={href} href={href}>{label}</a>)}
+                </div>
+              ))}
+            </div>
           </div>
         </nav>
       </header>
@@ -46,6 +58,8 @@ export default async function Home() {
         <SmokeCanvas ids={['tienda']} />
 
         <section id="inicio" className="panel stk">
+          {/* On a tall phone screen the photo is shown whole, over a blurred copy that fills the rest */}
+          <img className="bg-fill" src={c.hero.image} alt="" aria-hidden="true" />
           <img className="bg" src={c.hero.image} alt={c.hero.alt} style={{ objectPosition: 'center 35%' }} />
           <div className="shade" style={{ background: 'rgba(11,10,9,0.45)' }} />
           <BurnCanvas sun />
@@ -56,7 +70,7 @@ export default async function Home() {
             </div>
             <div className="btn-row intro2">
               <a className="btn" href="#live">Live Session</a>
-              <a className="btn" href={links.album}>Escuchar / Comprar</a>
+              <a className="btn" href={links.album}>Escuchar disco</a>
             </div>
           </div>
         </section>

@@ -120,7 +120,7 @@ function Portada({ c, set }: SectionProps) {
       <Section title="Disco">
         <Text label="Título del disco" value={c.album.title} onChange={(title) => set('album', { ...c.album, title })} />
         <Text label="Datos (se ven en la sección Música)" value={c.album.meta} onChange={(meta) => set('album', { ...c.album, meta })} />
-        <Text label="Link de “Escuchar / Comprar”" value={c.links.album} onChange={(album) => set('links', { ...c.links, album })} type="url" />
+        <Text label="Link de “Escuchar disco”" value={c.links.album} onChange={(album) => set('links', { ...c.links, album })} type="url" />
       </Section>
       <Section title="Animación de entrada" hint="El título que aparece de a renglones al abrir la web. Un renglón por línea, hasta 3; el último va más grande. Vacío: se arma solo con el título del disco.">
         <Area label="Renglones" value={c.hero.intro} rows={3} onChange={(intro) => set('hero', { ...c.hero, intro })} />
