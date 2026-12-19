@@ -13,14 +13,29 @@ npm run dev                  # http://localhost:3000
 
 Para producción: `npm run build` y `npm start`, o subirlo a Vercel tal cual.
 
-## Qué se edita y dónde
+## Panel de admin (`/admin`)
 
-Todo el contenido está en **`src/data/site.ts`**:
+Desde `tusitio/admin` la banda edita casi todo sin tocar código. Al tocar "Guardar cambios", se ve en la web en la próxima visita:
+
+- **Portada:** foto, título del disco, link de "Escuchar / Comprar" y los renglones de la animación de entrada.
+- **Fechas:** agregar, editar, ordenar y borrar shows (día, ciudad, lugar, entradas, más info), y la foto de fondo.
+- **Tienda:** abrirla o dejarla en "Próximamente", y los productos (nombre, tipo, precio, talles, agotado, modelo 3D o foto).
+- **Live Session:** título, datos, tapa, links y los videos.
+- **Banda:** bio, integrantes y las dos fotos.
+- **Links y contacto:** Instagram, YouTube, Spotify, mail y el texto del formulario.
+
+Para prenderlo, en Netlify: **Site configuration → Environment variables**, agregar `ADMIN_PASSWORD` con una contraseña larga (8 caracteres o más) y volver a publicar. Es una sola contraseña para toda la banda; al cambiarla se cierran todas las sesiones. Sin esa variable, `/admin` muestra que el panel está apagado.
+
+Lo guardado vive en **Netlify Blobs** (viene con el sitio, no hay que configurar nada), igual que las fotos subidas desde el panel, que se achican a 2000 px antes de subirlas y se sirven desde `/media/…`. Corriéndolo en tu compu, se guarda en la carpeta `.data/`, que no se sube al repo.
+
+## Qué se edita y dónde (en el código)
+
+Lo que está en **`src/data/site.ts`** son los valores iniciales: lo que se ve hasta que se guarde algo desde el panel. Lo que se edita en el panel pisa estos valores. Los temas del disco (`tracks`), los lanzamientos (`releases`) y la tapa del disco se cambian solo acá:
 
 - `tracks`: temas del disco, duraciones y links de Spotify. Las duraciones también ubican la púa del vinilo en el surco de cada tema.
 - `liveSession`: la sección Live Session, con la tapa, el link a la playlist completa y uno por cada video.
 - `releases`: lanzamientos anteriores.
-- `shows`: próximas fechas, que van en la Home justo después de la tienda. Si la lista queda vacía, se muestra "Pronto anunciamos fechas". `tickets` es el link a la venta de entradas (botón "Entradas"; sin link se ve "Entradas pronto"). `info` es opcional: link al flyer o al evento (botón "Más info"). Abajo de las fechas hay un botón "Contratar a la banda" que lleva al formulario de contacto.
+- `shows`: próximas fechas, que van en la Home justo después de la tienda. Si la lista queda vacía, se muestra "Pronto anunciamos fechas". `tickets` es el link a la venta de entradas (botón "Entradas"; sin link se ve "Entradas pronto"). `info` es opcional: link al flyer o al evento (botón "Más info"). Abajo de las fechas hay un botón "Contactá a la banda" que lleva al formulario de contacto.
 - `members`, `bio`: la sección Banda.
 - `storeOpen`: mientras esté en `false` la tienda es una vista previa: una franja roja de "Próximamente" la sombrea, los botones de compra quedan desactivados, el carrito no aparece y `/api/checkout` rechaza pedidos. Pasalo a `true` cuando estén las remeras reales y los precios.
 - `products`: la tienda. Por ahora son las 4 remeras negras con la estampa del perro. `price` va en pesos (mientras esté en `null` se muestra "$ [precio]" y no se puede pagar con Mercado Pago). `tee` elige el corte del modelo 3D ('clasica', 'boxy', 'musculosa' o 'sin-mangas'); un producto sin `tee` usa la foto de `image` o un recuadro con el nombre. Todos los productos aparecen en el carrusel de la Home. `soldOut: true` lo marca agotado.
@@ -62,7 +77,8 @@ Todo respeta "reducir movimiento" del sistema (queda un cuadro fijo) y, si el na
 
 ## Pendiente
 
-- Fotos del merch, precios, talles y stock.
-- Links reales de Instagram y YouTube.
+- Fotos del merch, precios, talles y stock (se cargan desde `/admin`).
+- Cargar `ADMIN_PASSWORD` en Netlify para prender el panel.
+- Links reales de Instagram y YouTube (desde `/admin`, pestaña Links y contacto).
 - Conectar el formulario de novedades del pie a la lista de correo que usen (`src/components/Footer.tsx`). Mientras no esté conectado queda oculto: cuando lo esté, poner `NEWSLETTER_ENABLED = true`.
 - Confirmar con Melina Zapatelli el uso de sus fotos en el sitio.

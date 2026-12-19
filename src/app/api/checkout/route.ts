@@ -1,10 +1,12 @@
 import { NextResponse } from 'next/server';
-import { products, storeOpen } from '@/data/site';
+import { getContent } from '@/lib/content-store';
 
 // Creates a Mercado Pago "Checkout Pro" payment and returns its URL.
 // Prices always come from src/data/site.ts on the server, never from the browser.
 export async function POST(req: Request) {
-  if (!storeOpen) return NextResponse.json({ error: 'La tienda abre pronto' }, { status: 403 });
+  const { store } = await getContent();
+  const products = store.products;
+  if (!store.open) return NextResponse.json({ error: 'La tienda abre pronto' }, { status: 403 });
   const token = process.env.MP_ACCESS_TOKEN;
   if (!token) return NextResponse.json({ error: 'Mercado Pago no está configurado' }, { status: 501 });
 

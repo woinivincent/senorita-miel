@@ -2,6 +2,7 @@
 import type { Metadata } from 'next';
 import Footer from '@/components/Footer';
 import Store, { CartPill } from '@/components/Store';
+import { getContent } from '@/lib/content-store';
 
 export const metadata: Metadata = { title: 'Tienda — Señorita Miel' };
 
@@ -13,10 +14,11 @@ const notices: Record<string, string> = {
 
 const WHATSAPP = process.env.NEXT_PUBLIC_WHATSAPP ?? '';
 
-export default function Tienda({ searchParams }: { searchParams: { pago?: string | string[] } }) {
+export default async function Tienda({ searchParams }: { searchParams: { pago?: string | string[] } }) {
   const pago = typeof searchParams.pago === 'string' ? searchParams.pago : undefined;
   const notice = pago ? notices[pago] : undefined;
   const paid = pago === 'ok';
+  const { store, links } = await getContent();
   return (
     <>
       <header className="store-header">
@@ -27,7 +29,7 @@ export default function Tienda({ searchParams }: { searchParams: { pago?: string
           <div className="menu">
             <a href="/">Inicio</a>
             <a href="/#musica">Música</a>
-            <CartPill />
+            <CartPill open={store.open} />
           </div>
         </nav>
       </header>
@@ -47,10 +49,10 @@ export default function Tienda({ searchParams }: { searchParams: { pago?: string
             )}
           </p>
         )}
-        <Store mpEnabled={Boolean(process.env.MP_ACCESS_TOKEN)} paid={paid} />
+        <Store products={store.products} open={store.open} mpEnabled={Boolean(process.env.MP_ACCESS_TOKEN)} paid={paid} />
       </main>
 
-      <Footer />
+      <Footer links={links} />
     </>
   );
 }

@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
-import { formatPrice, storeOpen, type Product } from '@/data/site';
+import { formatPrice, type Product } from '@/data/site';
 import { prefersReducedMotion } from '@/lib/scene';
 import SeriCard from './SeriCard';
 import TeeView from './TeeView';
@@ -18,7 +18,7 @@ const MAX_BOOST = 360; // fastest extra speed from scrolling the page
 // and down to zero (gently) while the pointer is over it, while it has focus, with the pause button,
 // off screen or in a hidden tab. It can be dragged with the mouse or a finger, and the arrows move
 // it by one product. With "reduce motion" it never moves on its own.
-export default function StoreCarousel({ products }: { products: Product[] }) {
+export default function StoreCarousel({ products, open }: { products: Product[]; open: boolean }) {
   const viewport = useRef<HTMLDivElement>(null);
   const track = useRef<HTMLUListElement>(null);
   const [paused, setPaused] = useState(false);
@@ -197,7 +197,7 @@ export default function StoreCarousel({ products }: { products: Product[] }) {
         {...((copy ? { 'aria-hidden': true, inert: '' } : {}) as object)}
       >
         <SeriCard
-          href={storeOpen ? '/tienda' : undefined}
+          href={open ? '/tienda' : undefined}
           image={p.image}
           alt={p.name}
           placeholder={`Foto ${p.name.toLowerCase()}`}
@@ -207,7 +207,7 @@ export default function StoreCarousel({ products }: { products: Product[] }) {
         >
           <span className="kind">{p.kind}</span>
           <p className="name">{p.name}</p>
-          {storeOpen ? (
+          {open ? (
             <>
               <p className="price">{p.soldOut ? 'Agotado' : formatPrice(p.price)}</p>
               <span className="btn btn-sm">{p.soldOut ? 'Ver tienda' : 'Comprar'}</span>
@@ -226,7 +226,7 @@ export default function StoreCarousel({ products }: { products: Product[] }) {
           {cards(0)}
           {loop && cards(1)}
         </ul>
-        {!storeOpen && <SoonBanner />}
+        {!open && <SoonBanner />}
       </div>
       {loop && (
         <div className="controls">

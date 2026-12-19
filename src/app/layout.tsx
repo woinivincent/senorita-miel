@@ -3,6 +3,7 @@ import type { ReactNode } from 'react';
 import { CartProvider } from '@/components/CartProvider';
 import { SeriFilter } from '@/components/SeriCard';
 import BackToTop from '@/components/BackToTop';
+import { getContent } from '@/lib/content-store';
 import './globals.css';
 
 export const metadata: Metadata = {
@@ -19,7 +20,8 @@ export const metadata: Metadata = {
   },
 };
 
-export default function RootLayout({ children }: { children: ReactNode }) {
+export default async function RootLayout({ children }: { children: ReactNode }) {
+  const { store } = await getContent();
   return (
     <html lang="es">
       <head>
@@ -33,7 +35,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
       </head>
       <body>
         <SeriFilter />
-        <CartProvider>{children}</CartProvider>
+        <CartProvider products={store.products}>{children}</CartProvider>
         <BackToTop />
       </body>
     </html>

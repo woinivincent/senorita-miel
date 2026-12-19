@@ -1,7 +1,7 @@
 'use client';
 
 import { createContext, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
-import { products, type Product } from '@/data/site';
+import type { Product } from '@/data/site';
 
 export type CartLine = { key: string; product: Product; size?: string; qty: number };
 
@@ -22,7 +22,7 @@ type Stored = Record<string, number>; // "id|size" -> qty
 
 // Keeps only lines that can still be bought: the product exists, isn't sold out,
 // the size is one it has (or none if it has no sizes) and the quantity is a positive number.
-function sanitize(raw: unknown): Stored {
+function sanitize(raw: unknown, products: Product[]): Stored {
   const out: Stored = {};
   if (!raw || typeof raw !== 'object') return out;
   for (const [key, qty] of Object.entries(raw as Record<string, unknown>)) {
@@ -36,7 +36,8 @@ function sanitize(raw: unknown): Stored {
   return out;
 }
 
-export function CartProvider({ children }: { children: ReactNode }) {
+// `products` is the current list from the admin panel (passed down by the root layout).
+export function CartProvider({ products, children }: { products: Product[]; children: ReactNode }) {
   const [items, setItems] = useState<Stored>({});
   const [ready, setReady] = useState(false);
 
@@ -44,7 +45,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
     try {
       const raw = localStorage.getItem(STORAGE_KEY);
       // Merge so nothing added before this ran is lost.
-      if (raw) setItems((it) => ({ ...sanitize(JSON.parse(raw)), ...it }));
+      if (raw) setItems((it) => ({ ...sanitize(JSON.parse(raw), products), ...it }));
     } catch {
       /* storage blocked or corrupt: start with an empty cart */
     }
@@ -76,7 +77,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
       remove: (key) => setItems((it) => { const n = { ...it }; n[key] = (n[key] || 0) - 1; if (n[key] <= 0) delete n[key]; return n; }),
       clear: () => setItems({}),
     };
-  }, [items, ready]);
+  }, [items, ready, products]);
 
   return <CartContext.Provider value={value}>{children}</CartContext.Provider>;
 }

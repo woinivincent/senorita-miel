@@ -6,3 +6,6 @@ out
 *.tsbuildinfo
 next-env.d.ts
 .DS_Store
+
+# Local stand-in for Netlify Blobs (admin panel content and uploads)
+.data

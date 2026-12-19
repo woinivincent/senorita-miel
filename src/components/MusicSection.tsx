@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from 'react';
 import * as THREE from 'three';
 import { createScene, prefersReducedMotion } from '@/lib/scene';
-import { album, links, releases, tracks } from '@/data/site';
+import { album, releases, tracks } from '@/data/site';
 import SeriCard from './SeriCard';
 
 const toSeconds = (d: string) => { const [m, s] = d.split(':'); return +m * 60 + +s; };
@@ -12,7 +12,8 @@ const total = durs.reduce((a, b) => a + b, 0);
 // Where each song starts and ends on the record, from 0 (outer edge) to 1 (last groove).
 const trackPos = (() => { let acc = 0; return durs.map((d) => { const a = acc / total; acc += d; return [a, acc / total] as const; }); })();
 
-export default function MusicSection() {
+// title, meta and listen come from the admin panel; the cover, tracks and releases from site.ts.
+export default function MusicSection({ title, meta, listen }: { title: string; meta: string; listen: string }) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const armIdx = useRef(-1);
   const kick = useRef<() => void>(() => {});
@@ -163,7 +164,7 @@ export default function MusicSection() {
             <canvas ref={canvasRef} aria-hidden="true" />
             {glFailed && <div className="disc-fallback" aria-hidden="true" />}
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img className="sleeve" src={album.cover} alt={`Tapa de ${album.title}`} />
+            <img className="sleeve" src={album.cover} alt={`Tapa de ${title}`} />
           </div>
           <p className="label" style={{ margin: '18px 0 0', fontSize: 12, letterSpacing: '0.12em', color: 'var(--grey-2)' }}>
             Pasá por un tema: la púa va a su surco
@@ -173,11 +174,11 @@ export default function MusicSection() {
         <div className="info">
           <p className="label rv" style={{ margin: '0 0 16px', color: 'var(--red)' }}>Ya disponible</p>
           <h2 className="flip" style={{ margin: 0, fontWeight: 300, fontSize: 'clamp(32px, 3.4vw, 50px)', lineHeight: 1.1, letterSpacing: '0.04em', textTransform: 'uppercase' }}>
-            {album.title}
+            {title}
           </h2>
-          <p className="rv" style={{ margin: '16px 0 0', color: 'var(--grey)', fontSize: 15, letterSpacing: '0.06em' }}>{album.meta}</p>
+          <p className="rv" style={{ margin: '16px 0 0', color: 'var(--grey)', fontSize: 15, letterSpacing: '0.06em' }}>{meta}</p>
           <div className="btn-row rv" style={{ marginTop: 28, gap: 14 }}>
-            <a className="btn" href={links.album}>Escuchar</a>
+            <a className="btn" href={listen}>Escuchar</a>
             <a className="btn" href="/tienda">Merch</a>
           </div>
 

@@ -213,7 +213,7 @@ img { display: block; max-width: 100%; }
 #fechas.section {
   background:
     linear-gradient(180deg, rgba(11, 10, 9, 0.92) 0%, rgba(11, 10, 9, 0.66) 35%, rgba(11, 10, 9, 0.72) 70%, rgba(11, 10, 9, 0.95) 100%),
-    url('/img/fechas-en-vivo.jpg') center 30% / cover no-repeat;
+    var(--bg, none) center 30% / cover no-repeat;
 }
 #fechas .row:hover { background: rgba(21, 20, 18, 0.7); }
 .dates { border-top: 1px solid var(--line); }
@@ -232,7 +232,7 @@ img { display: block; max-width: 100%; }
 .dates-cta { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 16px 28px; margin-top: 56px; text-align: center; }
 
 /* Band */
-#banda.section { background: radial-gradient(ellipse 60% 75% at 60% 50%, rgba(11, 10, 9, 0.78), rgba(11, 10, 9, 0.5)), url('/img/banda-encendedores.jpg') center/cover; }
+#banda.section { background: radial-gradient(ellipse 60% 75% at 60% 50%, rgba(11, 10, 9, 0.78), rgba(11, 10, 9, 0.5)), var(--bg, none) center/cover; }
 #banda .text { text-shadow: 0 1px 12px rgba(0, 0, 0, 0.85); }
 .band { display: flex; flex-wrap: wrap; gap: 72px; align-items: center; }
 .band .photo { flex: 1 1 420px; max-width: 700px; position: relative; aspect-ratio: 3 / 2; }
@@ -272,7 +272,7 @@ img { display: block; max-width: 100%; }
 @media (max-width: 560px) { .products { grid-template-columns: minmax(0, 1fr); } }
 .product.sold-out { opacity: 0.6; }
 .store-layout.closed { display: block; }
-.store-layout.closed .products .seri { filter: brightness(0.62); }
+.store-layout.closed .products .seri { filter: brightness(0.62) blur(5px); }
 .soon-note { display: flex; flex-wrap: wrap; align-items: center; gap: 18px 28px; margin: 0 0 40px; color: var(--grey); }
 .soon-note .tape { font-size: clamp(20px, 2.4vw, 30px); transform: rotate(-2deg); }
 .product .kind { font-family: var(--mono); font-size: 12px; color: var(--grey); text-transform: uppercase; letter-spacing: 0.08em; }
@@ -328,7 +328,7 @@ img { display: block; max-width: 100%; }
   animation: shake 0.24s 0.53s, shake 0.24s 1.05s, shake 0.29s 1.6s, burn 0.95s 2.15s ease-in forwards;
 }
 .fx-intro .w { font-weight: 300; font-size: clamp(34px, 5.4vw, 84px); letter-spacing: 0.05em; line-height: 1.05; }
-.fx-intro .w3 { font-weight: 600; font-size: clamp(44px, 7.4vw, 118px); letter-spacing: 0.03em; }
+.fx-intro .last { font-weight: 600; font-size: clamp(44px, 7.4vw, 118px); letter-spacing: 0.03em; }
 .stack-on .fx-intro .w { opacity: 0; animation: slam 0.43s cubic-bezier(0.2, 0.9, 0.3, 1.15) both; }
 .stack-on .fx-intro .w1 { animation-delay: 0.3s; }
 .stack-on .fx-intro .w2 { animation-delay: 0.82s; }
@@ -379,4 +379,69 @@ img { display: block; max-width: 100%; }
   .btn, .row, .prod, .seri img { transition: none !important; animation: none !important; }
   .prod:hover, .prod:focus-visible, .prod:focus-within { transform: none; }
   .prod:hover .seri img.ghost, .prod:focus-visible .seri img.ghost { transform: translate(8px, -6px); }
+}
+
+/* ---------- Admin panel (/admin) ---------- */
+.admin { min-height: 100vh; background: var(--black); padding-bottom: 96px; font-size: 16px; }
+.admin-center { max-width: 460px; margin: 0 auto; padding: 12vh 24px; display: flex; flex-direction: column; align-items: center; text-align: center; gap: 8px; }
+.admin-center h1, .admin-section h2 { font-weight: 300; letter-spacing: 0.1em; text-transform: uppercase; }
+.admin-center code { color: var(--bone); background: var(--panel); padding: 1px 6px; }
+.admin-login { width: 100%; display: grid; gap: 16px; margin-top: 16px; text-align: left; }
+.admin input, .admin select, .admin textarea {
+  display: block; width: 100%; margin-top: 6px; padding: 11px 12px; font: inherit; font-size: 16px;
+  color: var(--bone); background: var(--panel); border: 1px solid #3a362c; border-radius: 0;
+}
+.admin textarea { resize: vertical; line-height: 1.5; }
+.admin input[hidden] { display: none; }
+.admin input:focus, .admin select:focus, .admin textarea:focus { outline: 2px solid var(--red); outline-offset: 0; border-color: var(--red); }
+.admin .btn-solid { padding: 0 26px; cursor: pointer; }
+.admin .btn-solid:disabled { opacity: 0.4; cursor: default; }
+.admin-error { color: #f0907c; margin: 0; }
+.admin-ok { color: #9fd59a; }
+.admin-warn { margin: 12px 0 0; padding: 10px 14px; border: 1px solid #a5762a; color: #e8c48a; font-size: 15px; }
+.admin-bar { display: flex; align-items: center; gap: 20px; padding: 16px 28px; border-bottom: 1px solid var(--line); background: #0e0d0b; }
+.admin-title { font-family: var(--mono); font-size: 13px; letter-spacing: 0.2em; text-transform: uppercase; color: var(--grey); }
+.admin-spacer { flex: 1; }
+.admin-link { background: none; border: 0; padding: 0; color: var(--bone); font: inherit; text-decoration: underline; cursor: pointer; }
+.admin-link:hover { color: var(--red); }
+.admin-tabs { display: flex; gap: 4px; padding: 0 28px; border-bottom: 1px solid var(--line); overflow-x: auto; position: sticky; top: 0; z-index: 10; background: var(--black); }
+.admin-tabs button { flex: none; background: none; border: 0; border-bottom: 2px solid transparent; color: var(--grey); padding: 16px 14px 14px; font: inherit; font-size: 14px; letter-spacing: 0.12em; text-transform: uppercase; cursor: pointer; }
+.admin-tabs button:hover { color: var(--bone); }
+.admin-tabs button[aria-selected='true'] { color: var(--bone); border-bottom-color: var(--red); }
+.admin-body { max-width: 980px; margin: 0 auto; padding: 12px 28px 40px; }
+.admin-section { padding: 28px 0; border-bottom: 1px solid var(--line); display: grid; gap: 16px; }
+.admin-section h2 { margin: 0; font-size: 22px; }
+.admin-hint { margin: -6px 0 0; color: var(--grey-2); font-size: 14px; }
+.admin-hint b { color: var(--grey); font-weight: 500; }
+.admin-field, .admin-label { display: block; color: var(--grey); font-size: 14px; }
+.admin-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px 18px; }
+.admin-wide { grid-column: 1 / -1; }
+.admin-check, .admin-switch { display: flex; align-items: center; gap: 10px; color: var(--bone); cursor: pointer; }
+.admin-check input, .admin-switch input { width: 20px; height: 20px; margin: 0; accent-color: var(--red); flex: none; }
+.admin-check { align-self: end; padding-bottom: 12px; }
+.admin-list { display: grid; gap: 14px; justify-items: start; }
+.admin-list > .btn { margin-top: 4px; }
+.admin-item { width: 100%; padding: 16px 18px 18px; background: #12110f; border: 1px solid var(--line); display: grid; gap: 14px; }
+.admin-item-head { display: flex; align-items: center; gap: 8px; }
+.admin-item-head strong { font-weight: 500; }
+.admin-item-head button { background: none; border: 1px solid #3a362c; color: var(--grey); font: inherit; font-size: 13px; padding: 4px 10px; cursor: pointer; }
+.admin-item-head button:hover:not(:disabled) { color: var(--bone); border-color: var(--bone); }
+.admin-item-head button:disabled { opacity: 0.3; cursor: default; }
+.admin-image { display: grid; gap: 8px; }
+.admin-image-row { display: flex; gap: 18px; align-items: center; flex-wrap: wrap; }
+.admin-thumb { width: 180px; aspect-ratio: 3 / 2; background: var(--panel); border: 1px solid var(--line); display: flex; align-items: center; justify-content: center; color: var(--grey-2); font-size: 13px; overflow: hidden; }
+.admin-thumb img { width: 100%; height: 100%; object-fit: cover; }
+.admin-image-actions { display: flex; flex-direction: column; align-items: flex-start; gap: 10px; }
+.admin-save {
+  position: fixed; left: 0; right: 0; bottom: 0; z-index: 50; display: flex; align-items: center; gap: 16px;
+  padding: 14px 28px; background: rgba(14, 13, 11, 0.96); border-top: 1px solid var(--line); color: var(--grey); font-size: 15px;
+}
+.admin-save.dirty { border-top-color: var(--red); color: var(--bone); }
+.admin-save .btn-solid { min-height: 44px; }
+/* The site's back-to-top button would sit on the save bar */
+.admin ~ .to-top { display: none; }
+@media (max-width: 720px) {
+  .admin-bar, .admin-tabs, .admin-body, .admin-save { padding-left: 16px; padding-right: 16px; }
+  .admin-grid { grid-template-columns: minmax(0, 1fr); }
+  .admin-save { flex-wrap: wrap; }
 }

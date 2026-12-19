@@ -1,14 +1,14 @@
 'use client';
 
 import { useState } from 'react';
-import { links } from '@/data/site';
+import type { Content } from '@/lib/content';
 
 // The newsletter form stays hidden until it's connected to a real mailing list
 // (Mailchimp, Brevo, a sheet...): otherwise it would tell people they signed up and lose their email.
 // To turn it on: send the email to the list in onSubmit, then set this to true.
 const NEWSLETTER_ENABLED = false;
 
-export default function Footer() {
+export default function Footer({ links }: { links: Content['links'] }) {
   const [sent, setSent] = useState(false);
   return (
     <footer className="site-footer">
@@ -20,9 +20,9 @@ export default function Footer() {
           </span>
         </span>
         <div className="social">
-          <a href={links.instagram}>Instagram</a>
-          <a href={links.youtube}>YouTube</a>
-          <a href={links.spotify}>Spotify</a>
+          {links.instagram && <a href={links.instagram}>Instagram</a>}
+          {links.youtube && <a href={links.youtube}>YouTube</a>}
+          {links.spotify && <a href={links.spotify}>Spotify</a>}
           {links.email && <a className="mail" href={`mailto:${links.email}`}>{links.email}</a>}
         </div>
         {!NEWSLETTER_ENABLED ? null : sent ? (

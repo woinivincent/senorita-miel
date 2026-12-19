@@ -1,14 +1,14 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { formatPrice, products, storeOpen, type Product } from '@/data/site';
+import { formatPrice, type Product } from '@/data/site';
 import { useCart } from './CartProvider';
 import SeriCard from './SeriCard';
 import TeeView from './TeeView';
 
 const WHATSAPP = process.env.NEXT_PUBLIC_WHATSAPP ?? '';
 
-function ProductCard({ p }: { p: Product }) {
+function ProductCard({ p, open }: { p: Product; open: boolean }) {
   const { add } = useCart();
   const [size, setSize] = useState(p.sizes?.[0]);
   return (
@@ -22,8 +22,8 @@ function ProductCard({ p }: { p: Product }) {
     >
       <span className="kind">{p.kind}</span>
       <h2>{p.name}</h2>
-      {storeOpen && <span className="price">{p.soldOut ? 'Agotado' : formatPrice(p.price)}</span>}
-      {storeOpen && p.sizes && !p.soldOut && (
+      {open && <span className="price">{p.soldOut ? 'Agotado' : formatPrice(p.price)}</span>}
+      {open && p.sizes && !p.soldOut && (
         <label>
           Talle
           <select value={size} onChange={(e) => setSize(e.target.value)}>
@@ -31,7 +31,7 @@ function ProductCard({ p }: { p: Product }) {
           </select>
         </label>
       )}
-      {!storeOpen ? (
+      {!open ? (
         <button type="button" className="btn-solid" disabled>Próximamente</button>
       ) : p.soldOut ? (
         <button type="button" className="btn-solid" disabled>Sin stock</button>
@@ -125,26 +125,26 @@ function useClearWhenPaid(paid: boolean) {
   }, [paid, ready]);
 }
 
-export default function Store({ mpEnabled, paid = false }: { mpEnabled: boolean; paid?: boolean }) {
+export default function Store({ products, open, mpEnabled, paid = false }: { products: Product[]; open: boolean; mpEnabled: boolean; paid?: boolean }) {
   useClearWhenPaid(paid);
   return (
-    <div className={`store-layout${storeOpen ? '' : ' closed'}`}>
-      {!storeOpen && (
+    <div className={`store-layout${open ? '' : ' closed'}`}>
+      {!open && (
         <p className="soon-note">
           <span className="tape">Próximamente</span>
           Estamos terminando las remeras. Muy pronto vas a poder comprarlas acá.
         </p>
       )}
       <div className="products">
-        {products.map((p) => <ProductCard key={p.id} p={p} />)}
+        {products.map((p) => <ProductCard key={p.id} p={p} open={open} />)}
       </div>
-      {storeOpen && <CartPanel mpEnabled={mpEnabled} />}
+      {open && <CartPanel mpEnabled={mpEnabled} />}
     </div>
   );
 }
 
-export function CartPill() {
+export function CartPill({ open }: { open: boolean }) {
   const { count } = useCart();
-  if (!storeOpen) return null;
+  if (!open) return null;
   return <a className="cart-pill" href="#carrito">Carrito ({count})</a>;
 }

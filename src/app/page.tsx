@@ -1,4 +1,5 @@
 /* eslint-disable @next/next/no-img-element */
+import type { CSSProperties } from 'react';
 import BurnCanvas from '@/components/BurnCanvas';
 import FisheyePhoto from '@/components/FisheyePhoto';
 import ContactForm from '@/components/ContactForm';
@@ -8,9 +9,14 @@ import SeriCard from '@/components/SeriCard';
 import SmokeCanvas from '@/components/SmokeCanvas';
 import StackRoot from '@/components/StackRoot';
 import StoreCarousel from '@/components/StoreCarousel';
-import { album, bio, links, liveSession, members, products, shows } from '@/data/site';
+import { introLines } from '@/lib/content';
+import { getContent } from '@/lib/content-store';
 
-export default function Home() {
+export default async function Home() {
+  const c = await getContent();
+  const { album, links, live: liveSession, band } = c;
+  const shows = c.dates.shows;
+  const intro = introLines(c);
   return (
     <StackRoot>
       <header className="site-header">
@@ -31,16 +37,16 @@ export default function Home() {
 
       {/* Intro: the album title slams in word by word and burns out */}
       <div className="fx-intro" aria-hidden="true">
-        <span className="w w1">ALGO QUE SE QUIERE</span>
-        <span className="w w2">METER EN MÍ</span>
-        <span className="w w3">A LA FUERZA</span>
+        {intro.map((line, i) => (
+          <span key={i} className={`w w${Math.min(i + 1, 3)}${i === intro.length - 1 ? ' last' : ''}`}>{line.toUpperCase()}</span>
+        ))}
       </div>
 
       <main className="stack">
         <SmokeCanvas ids={['tienda']} />
 
         <section id="inicio" className="panel stk">
-          <img className="bg" src="/img/portada-banda.jpg" alt="Las cinco integrantes de Señorita Miel muy cerca de la cámara, foto con lente ojo de pez" style={{ objectPosition: 'center 35%' }} />
+          <img className="bg" src={c.hero.image} alt={c.hero.alt} style={{ objectPosition: 'center 35%' }} />
           <div className="shade" style={{ background: 'rgba(11,10,9,0.45)' }} />
           <BurnCanvas sun />
           <div className="center">
@@ -59,14 +65,14 @@ export default function Home() {
         <section id="tienda" className="section store-strip">
           <div className="wrap">
             <h2 className="h-section flip">Tienda</h2>
-            <StoreCarousel products={products} />
+            <StoreCarousel products={c.store.products} open={c.store.open} />
             <p style={{ margin: '44px 0 0', textAlign: 'center' }}>
               <a className="btn" href="/tienda">Ver toda la tienda</a>
             </p>
           </div>
         </section>
 
-        <section id="fechas" className="section">
+        <section id="fechas" className="section" style={c.dates.image ? ({ '--bg': `url('${c.dates.image}')` } as CSSProperties) : undefined}>
           <div className="wrap" style={{ maxWidth: 1100 }}>
             <h2 className="h-section flip">Próximas fechas</h2>
             {shows.length ? (
@@ -94,7 +100,7 @@ export default function Home() {
           </div>
         </section>
 
-        <MusicSection />
+        <MusicSection title={album.title} meta={album.meta} listen={links.album} />
       </main>
 
       <section id="live" className="section">
@@ -102,7 +108,7 @@ export default function Home() {
           <h2 className="h-section flip">{liveSession.title}</h2>
           <div className="album live">
             <div className="stage-col">
-              <SeriCard href={liveSession.playlist} image={liveSession.cover} alt="Tapa de Live Session con el nombre de Señorita Miel dibujado a mano" ratio="1 / 1" />
+              <SeriCard href={liveSession.playlist} image={liveSession.cover} alt={`Tapa de ${liveSession.title}`} ratio="1 / 1" />
             </div>
             <div className="info">
               <p className="label rv" style={{ margin: '0 0 16px', color: 'var(--red)' }}>En vivo</p>
@@ -112,9 +118,9 @@ export default function Home() {
                 <a className="btn" href={liveSession.spotify}>Escuchar</a>
               </div>
               <ol className="tracklist">
-                {liveSession.videos.map((v) => (
-                  <li key={v.n} className="row rv">
-                    <span className="n">{v.n}</span>
+                {liveSession.videos.map((v, i) => (
+                  <li key={i} className="row rv">
+                    <span className="n">{String(i + 1).padStart(2, '0')}</span>
                     <a href={v.url}>{v.title}</a>
                     <span className="dur">Ver en YouTube</span>
                   </li>
@@ -125,15 +131,15 @@ export default function Home() {
         </div>
       </section>
 
-      <section id="banda" className="section">
+      <section id="banda" className="section" style={band.image ? ({ '--bg': `url('${band.image}')` } as CSSProperties) : undefined}>
         <div className="wrap band">
-          <FisheyePhoto src="/img/live.jpg" alt="Tapa de Live Session con el nombre de Señorita Miel dibujado a mano" />
+          <FisheyePhoto src={band.photo} alt={band.photoAlt} />
           <div className="text">
             <h2 className="flip" style={{ margin: 0, fontWeight: 300, fontSize: 'clamp(32px, 3.4vw, 50px)', letterSpacing: '0.1em', textTransform: 'uppercase' }}>Banda</h2>
-            <p className="rv" style={{ margin: '22px 0 0', color: 'var(--grey)', maxWidth: 520 }}>{bio}</p>
+            <p className="rv" style={{ margin: '22px 0 0', color: 'var(--grey)', maxWidth: 520 }}>{band.bio}</p>
             <ul className="lineup rv">
-              {members.map((m) => (
-                <li key={m.name}><span>{m.name}</span><span>{m.role}</span></li>
+              {band.members.map((m, i) => (
+                <li key={i}><span>{m.name}</span><span>{m.role}</span></li>
               ))}
             </ul>
             {links.email && (
@@ -149,13 +155,13 @@ export default function Home() {
         <div className="wrap" style={{ maxWidth: 900 }}>
           <h2 className="h-section flip">Contacto</h2>
           <p className="rv" style={{ margin: '-24px auto 40px', textAlign: 'center', color: 'var(--grey)', maxWidth: 560 }}>
-            Shows, prensa, la tienda o lo que sea: escribinos y te respondemos.
+            {c.contact.text}
           </p>
           <ContactForm />
         </div>
       </section>
 
-      <Footer />
+      <Footer links={links} />
     </StackRoot>
   );
 }
