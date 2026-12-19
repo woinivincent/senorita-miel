@@ -22,6 +22,7 @@ Todo el contenido está en **`src/data/site.ts`**:
 - `releases`: lanzamientos anteriores.
 - `shows`: próximas fechas, que van en la Home justo después de la tienda. Si la lista queda vacía, se muestra "Pronto anunciamos fechas". `tickets` es el link a la venta de entradas (botón "Entradas"; sin link se ve "Entradas pronto"). `info` es opcional: link al flyer o al evento (botón "Más info"). Abajo de las fechas hay un botón "Contratar a la banda" que lleva al formulario de contacto.
 - `members`, `bio`: la sección Banda.
+- `storeOpen`: mientras esté en `false` la tienda es una vista previa: una franja roja de "Próximamente" la sombrea, los botones de compra quedan desactivados, el carrito no aparece y `/api/checkout` rechaza pedidos. Pasalo a `true` cuando estén las remeras reales y los precios.
 - `products`: la tienda. Por ahora son las 4 remeras negras con la estampa del perro. `price` va en pesos (mientras esté en `null` se muestra "$ [precio]" y no se puede pagar con Mercado Pago). `tee` elige el corte del modelo 3D ('clasica', 'boxy', 'musculosa' o 'sin-mangas'); un producto sin `tee` usa la foto de `image` o un recuadro con el nombre. Todos los productos aparecen en el carrusel de la Home. `soldOut: true` lo marca agotado.
 - `links`: Instagram, YouTube, Spotify y `email`, el mail de la banda. El mail se muestra en Banda y en el pie solo si está completo.
 

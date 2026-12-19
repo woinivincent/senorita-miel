@@ -92,6 +92,11 @@ export type Product = {
 
 // Remeras negras con la estampa del perro adelante. `tee` elige el corte del modelo 3D:
 // 'clasica', 'boxy', 'musculosa' o 'sin-mangas'.
+// While false the store is a preview: a "Próximamente" banner shades it, the buy buttons are
+// disabled, the cart is hidden and /api/checkout refuses orders. Set to true once the real
+// shirts are photographed and priced.
+export const storeOpen = false;
+
 export const products: Product[] = [
   { id: 'remera-clasica', name: 'Remera clásica', kind: 'Remera', price: null, tee: 'clasica', sizes: ['S', 'M', 'L', 'XL'] },
   { id: 'remera-boxy', name: 'Remera boxy', kind: 'Remera corta', price: null, tee: 'boxy', sizes: ['S', 'M', 'L', 'XL'] },

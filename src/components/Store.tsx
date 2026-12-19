@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { formatPrice, products, type Product } from '@/data/site';
+import { formatPrice, products, storeOpen, type Product } from '@/data/site';
 import { useCart } from './CartProvider';
 import SeriCard from './SeriCard';
 import TeeView from './TeeView';
@@ -22,8 +22,8 @@ function ProductCard({ p }: { p: Product }) {
     >
       <span className="kind">{p.kind}</span>
       <h2>{p.name}</h2>
-      <span className="price">{p.soldOut ? 'Agotado' : formatPrice(p.price)}</span>
-      {p.sizes && !p.soldOut && (
+      {storeOpen && <span className="price">{p.soldOut ? 'Agotado' : formatPrice(p.price)}</span>}
+      {storeOpen && p.sizes && !p.soldOut && (
         <label>
           Talle
           <select value={size} onChange={(e) => setSize(e.target.value)}>
@@ -31,7 +31,9 @@ function ProductCard({ p }: { p: Product }) {
           </select>
         </label>
       )}
-      {p.soldOut ? (
+      {!storeOpen ? (
+        <button type="button" className="btn-solid" disabled>Próximamente</button>
+      ) : p.soldOut ? (
         <button type="button" className="btn-solid" disabled>Sin stock</button>
       ) : (
         <button type="button" className="btn-solid" onClick={() => add(p.id, size)}>Agregar al carrito</button>
@@ -126,16 +128,23 @@ function useClearWhenPaid(paid: boolean) {
 export default function Store({ mpEnabled, paid = false }: { mpEnabled: boolean; paid?: boolean }) {
   useClearWhenPaid(paid);
   return (
-    <div className="store-layout">
+    <div className={`store-layout${storeOpen ? '' : ' closed'}`}>
+      {!storeOpen && (
+        <p className="soon-note">
+          <span className="tape">Próximamente</span>
+          Estamos terminando las remeras. Muy pronto vas a poder comprarlas acá.
+        </p>
+      )}
       <div className="products">
         {products.map((p) => <ProductCard key={p.id} p={p} />)}
       </div>
-      <CartPanel mpEnabled={mpEnabled} />
+      {storeOpen && <CartPanel mpEnabled={mpEnabled} />}
     </div>
   );
 }
 
 export function CartPill() {
   const { count } = useCart();
+  if (!storeOpen) return null;
   return <a className="cart-pill" href="#carrito">Carrito ({count})</a>;
 }

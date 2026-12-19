@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
-import { formatPrice, type Product } from '@/data/site';
+import { formatPrice, storeOpen, type Product } from '@/data/site';
 import { prefersReducedMotion } from '@/lib/scene';
 import SeriCard from './SeriCard';
 import TeeView from './TeeView';
@@ -197,7 +197,7 @@ export default function StoreCarousel({ products }: { products: Product[] }) {
         {...((copy ? { 'aria-hidden': true, inert: '' } : {}) as object)}
       >
         <SeriCard
-          href="/tienda"
+          href={storeOpen ? '/tienda' : undefined}
           image={p.image}
           alt={p.name}
           placeholder={`Foto ${p.name.toLowerCase()}`}
@@ -207,8 +207,14 @@ export default function StoreCarousel({ products }: { products: Product[] }) {
         >
           <span className="kind">{p.kind}</span>
           <p className="name">{p.name}</p>
-          <p className="price">{p.soldOut ? 'Agotado' : formatPrice(p.price)}</p>
-          <span className="btn btn-sm">{p.soldOut ? 'Ver tienda' : 'Comprar'}</span>
+          {storeOpen ? (
+            <>
+              <p className="price">{p.soldOut ? 'Agotado' : formatPrice(p.price)}</p>
+              <span className="btn btn-sm">{p.soldOut ? 'Ver tienda' : 'Comprar'}</span>
+            </>
+          ) : (
+            <span className="btn btn-sm is-off" aria-disabled="true">Pronto</span>
+          )}
         </SeriCard>
       </li>
     ));
@@ -220,6 +226,7 @@ export default function StoreCarousel({ products }: { products: Product[] }) {
           {cards(0)}
           {loop && cards(1)}
         </ul>
+        {!storeOpen && <SoonBanner />}
       </div>
       {loop && (
         <div className="controls">
@@ -232,6 +239,15 @@ export default function StoreCarousel({ products }: { products: Product[] }) {
           <button type="button" onClick={() => api.current.nudge(1)} aria-label="Producto siguiente">→</button>
         </div>
       )}
+    </div>
+  );
+}
+
+// Shade over the store with a strip of red tape: the shirts are a preview until the real ones are ready.
+export function SoonBanner() {
+  return (
+    <div className="soon-banner">
+      <p className="tape">Próximamente</p>
     </div>
   );
 }
