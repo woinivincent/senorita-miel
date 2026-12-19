@@ -7,7 +7,7 @@ export const links = {
   spotify: 'https://open.spotify.com/artist/2vtY6RM8G4akW8owAYZepV',
   instagram: 'https://instagram.com', // TODO: perfil real
   youtube: 'https://youtube.com', // TODO: canal real
-  email: '', // TODO: mail de la banda (se muestra en Banda y en el pie)
+  email: 'senoritamiel.banda@gmail.com', // mail de la banda (se muestra en Banda y en el pie)
 };
 
 export const album = {

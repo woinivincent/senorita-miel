@@ -60,6 +60,6 @@ Todo respeta "reducir movimiento" del sistema (queda un cuadro fijo) y, si el na
 ## Pendiente
 
 - Fotos del merch, precios, talles y stock.
-- Links reales de Instagram y YouTube, y el mail de la banda (`links.email`).
+- Links reales de Instagram y YouTube.
 - Conectar el formulario de novedades del pie a la lista de correo que usen (`src/components/Footer.tsx`). Mientras no esté conectado queda oculto: cuando lo esté, poner `NEWSLETTER_ENABLED = true`.
 - Confirmar con Melina Zapatelli el uso de sus fotos en el sitio.
