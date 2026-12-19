@@ -6,7 +6,7 @@ import BackToTop from '@/components/BackToTop';
 import { getContent } from '@/lib/content-store';
 import './globals.css';
 
-const INTRO_ONCE = `try{var k='sm-intro';if(sessionStorage.getItem(k))document.documentElement.classList.add('seen-intro');else if(location.pathname==='/')sessionStorage.setItem(k,'1')}catch(e){}`;
+const INTRO_ONCE = `try{var k='sm-intro',r=document.referrer,inside=false;try{inside=!!r&&new URL(r).host===location.host}catch(e){}if(sessionStorage.getItem(k)||inside)document.documentElement.classList.add('seen-intro');sessionStorage.setItem(k,'1')}catch(e){}`;
 
 export const metadata: Metadata = {
   metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL || 'http://localhost:3000'),
@@ -27,8 +27,8 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
   return (
     <html lang="es" suppressHydrationWarning>
       <head>
-        {/* The intro plays only the first time per visit: coming back to the home (from the store, a reload…)
-            skips it. Runs before the first paint, so the intro never flashes. */}
+        {/* The intro plays only when the home is the first page opened in a visit. Arriving at the home from
+            another page of the site (the store, a reload…) skips it. Runs before the first paint, so it never flashes. */}
         <script dangerouslySetInnerHTML={{ __html: INTRO_ONCE }} />
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="" />

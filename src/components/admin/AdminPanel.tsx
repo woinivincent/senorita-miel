@@ -291,7 +291,8 @@ function Links({ c, set }: SectionProps) {
         </div>
       </Section>
       <Section title="Contacto">
-        <Area label="Texto arriba del formulario" value={c.contact.text} rows={2} onChange={(text) => set('contact', { text })} />
+        <Area label="Texto arriba del formulario" value={c.contact.text} rows={2} onChange={(text) => set('contact', { ...c.contact, text })} />
+        <ImageField label="Foto de fondo de la sección" value={c.contact.image} onChange={(image) => set('contact', { ...c.contact, image })} optional />
       </Section>
     </>
   );

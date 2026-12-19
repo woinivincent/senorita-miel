@@ -16,7 +16,7 @@ export type Content = {
   dates: { image: string; shows: Show[] };
   store: { open: boolean; products: Product[] };
   band: { bio: string; members: Member[]; photo: string; photoAlt: string; image: string };
-  contact: { text: string };
+  contact: { text: string; image: string };
 };
 
 export const TEE_CUTS: { value: TeeCut; label: string }[] = [
@@ -51,7 +51,7 @@ export const defaultContent: Content = {
     photoAlt: 'Tapa de Live Session con el nombre de Señorita Miel dibujado a mano',
     image: '/img/banda-encendedores.jpg',
   },
-  contact: { text: 'Shows, prensa, la tienda o lo que sea: escribinos y te respondemos.' },
+  contact: { text: 'Shows, prensa, la tienda o lo que sea: escribinos y te respondemos.', image: '/img/contacto-publico.jpg' },
 };
 
 // The intro lines: the ones written in the panel, or the album title split in three by itself.
@@ -211,7 +211,7 @@ export function checkContent(raw: unknown): { ok: true; content: Content } | { o
         photoAlt: str(band.photoAlt, 'Banda · descripción de la foto', 300),
         image: image(band.image, 'Banda · foto de fondo'),
       },
-      contact: { text: str(contact.text, 'Contacto · texto', 400) },
+      contact: { text: str(contact.text, 'Contacto · texto', 400), image: image(contact.image, 'Contacto · foto de fondo') },
     };
     return { ok: true, content };
   } catch (e) {

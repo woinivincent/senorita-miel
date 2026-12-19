@@ -2,12 +2,12 @@
 
 import { useEffect, useState } from 'react';
 
-// Fixed "back to top" button: shows up once the first screen has been scrolled past.
+// Fixed "back to top" button: shows up as soon as the page has been scrolled a little.
 export default function BackToTop() {
   const [on, setOn] = useState(false);
 
   useEffect(() => {
-    const check = () => setOn(window.scrollY > window.innerHeight * 0.9);
+    const check = () => setOn((window.scrollY || document.documentElement.scrollTop) > Math.min(400, window.innerHeight * 0.5));
     check();
     window.addEventListener('scroll', check, { passive: true });
     window.addEventListener('resize', check);

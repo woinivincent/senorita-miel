@@ -34,12 +34,13 @@ export default async function Home() {
             <img src="/img/logo.svg" alt="Señorita Miel" />
           </a>
           {/* On phones the menu is a belt that moves by itself, like the store carousel:
-              the links go twice so it loops; the copy is hidden from screen readers and skipped by Tab. */}
+              the links go twice so it loops. The copy works when tapped, but screen readers
+              don't read it and Tab skips it. */}
           <div className="menu">
             <div className="menu-track">
               {[0, 1].map((copy) => (
-                <div key={copy} className={`menu-set${copy ? ' copy' : ''}`} {...((copy ? { 'aria-hidden': true, inert: '' } : {}) as object)}>
-                  {MENU.map(([href, label]) => <a key={href} href={href}>{label}</a>)}
+                <div key={copy} className={`menu-set${copy ? ' copy' : ''}`} aria-hidden={copy ? true : undefined}>
+                  {MENU.map(([href, label]) => <a key={href} href={href} tabIndex={copy ? -1 : undefined}>{label}</a>)}
                 </div>
               ))}
             </div>
@@ -163,7 +164,7 @@ export default async function Home() {
         </div>
       </section>
 
-      <section id="contacto" className="section">
+      <section id="contacto" className="section" style={c.contact.image ? ({ '--bg': `url('${c.contact.image}')` } as CSSProperties) : undefined}>
         <div className="wrap" style={{ maxWidth: 900 }}>
           <h2 className="h-section flip">Contacto</h2>
           <p className="rv" style={{ margin: '-24px auto 40px', textAlign: 'center', color: 'var(--grey)', maxWidth: 560 }}>

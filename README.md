@@ -22,7 +22,7 @@ Desde `tusitio/admin` la banda edita casi todo sin tocar código. Al tocar "Guar
 - **Tienda:** abrirla o dejarla en "Próximamente", y los productos (nombre, tipo, precio, talles, agotado, modelo 3D o foto).
 - **Live Session:** título, datos, tapa, links y los videos.
 - **Banda:** bio, integrantes y las dos fotos.
-- **Links y contacto:** Instagram, YouTube, Spotify, mail y el texto del formulario.
+- **Links y contacto:** Instagram, YouTube, Spotify, mail, el texto del formulario y la foto de fondo de Contacto.
 
 Para prenderlo, en Netlify: **Site configuration → Environment variables**, agregar `ADMIN_PASSWORD` con una contraseña larga (8 caracteres o más) y volver a publicar. Es una sola contraseña para toda la banda; al cambiarla se cierran todas las sesiones. Sin esa variable, `/admin` muestra que el panel está apagado.
 
