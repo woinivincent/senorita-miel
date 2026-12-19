@@ -64,6 +64,7 @@ export const videos = [
   { title: 'Encuentro violento', image: '/img/cover-singer.jpg', url: 'https://youtu.be/Y4KayGOwWxM' },
   { title: 'Luna de nylon', image: '/img/cover-flare.jpg', url: 'https://youtu.be/6i5hO0kuThU' },
   { title: 'Colmillos', image: '/img/cover-crowd.jpg', url: 'https://youtu.be/Uezbd9i8dKs' },
+  { title: 'Live Session', image: '/img/live.jpg', url: 'https://www.youtube.com/watch?v=u-40EVp8Zt0&list=OLAK5uy_md79a1q7xmRDqjINBFZaKkkouYOopaJlI' },
 ];
 
 export type Show = { date: string; city: string; venue: string; tickets?: string };
