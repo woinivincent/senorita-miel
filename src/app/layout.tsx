@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import type { ReactNode } from 'react';
 import { CartProvider } from '@/components/CartProvider';
 import { SeriFilter } from '@/components/SeriCard';
+import BackToTop from '@/components/BackToTop';
 import './globals.css';
 
 export const metadata: Metadata = {
@@ -33,6 +34,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
       <body>
         <SeriFilter />
         <CartProvider>{children}</CartProvider>
+        <BackToTop />
       </body>
     </html>
   );

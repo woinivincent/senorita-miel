@@ -47,8 +47,9 @@ La sección Contacto usa **Netlify Forms**: no hace falta servidor ni otro servi
 
 ## Efectos
 
-- `BurnCanvas`: el cursor quema la foto de la portada, con el "sol" fijo arriba a la derecha.
-- `SmokeCanvas` + CSS en `globals.css`: al bajar, la portada se hunde en 3D mientras la tienda sube por encima, con humo en el borde.
+- `BurnCanvas`: el cursor quema la foto de la portada en verde ácido, con el "sol" fijo arriba a la derecha.
+- `SmokeCanvas` + CSS en `globals.css`: al bajar, la portada se hunde en 3D mientras la tienda sube por encima, con humo y una línea de corte roja en el borde.
+- `BackToTop`: botón fijo abajo a la derecha para volver arriba; aparece después de pasar la primera pantalla.
 - `StoreCarousel`: el carrusel de la tienda en la Home. Es una cinta que avanza sola y en continuo, sin fin, y acelera un poco cuando se baja por la página. Frena suave con el mouse encima, con el botón Pausar o fuera de pantalla. Se puede arrastrar con el mouse o el dedo, y las flechas la mueven de a un producto. Con "reducir movimiento" no avanza sola. La velocidad se cambia en `SPEED`.
 - `MusicSection`: vinilo 3D que sale de la funda; al pasar por un tema, la púa va a su surco.
 - `TeeView` + `src/lib/tee.ts`: las remeras en 3D de la tienda, armadas en código con forma de cuerpo (efecto "maniquí invisible": la tela toma la forma del torso pero el torso no se dibuja), con la estampa (`public/img/remera-estampa.png`) adelante. Giran mientras tienen el mouse encima y vuelven al frente al salir; en celulares giran despacio solas. Un solo renderer WebGL dibuja todas.

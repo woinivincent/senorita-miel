@@ -4,7 +4,7 @@ import { useEffect, useRef } from 'react';
 import * as THREE from 'three';
 import { createScene, fullscreenVertex, noiseGlsl } from '@/lib/scene';
 
-// Dark smoke that rides the top edge of each full-screen panel as it slides over the previous one.
+// Dark smoke with a red cut line that rides the top edge of each full-screen panel as it slides over the previous one.
 export default function SmokeCanvas({ ids }: { ids: string[] }) {
   const ref = useRef<HTMLCanvasElement>(null);
 
@@ -31,9 +31,9 @@ export default function SmokeCanvas({ ids }: { ids: string[] }) {
           float f = fb(p * 3.0 + vec2(uTime * 0.05, -uTime * 0.12));
           float d = vUv.y - uEdge + (f - 0.5) * 0.35;
           float band = smoothstep(0.32, 0.0, abs(d));
-          float glow = smoothstep(0.03, 0.0, abs(d + 0.02)) * 0.35;
+          float glow = smoothstep(0.035, 0.0, abs(d + 0.02)) * 0.6;
           float a = clamp(band * (0.55 + f * 0.6), 0.0, 1.0) * uAmt;
-          vec3 col = mix(vec3(0.043, 0.039, 0.035), vec3(0.79, 0.64, 0.15), glow * uAmt);
+          vec3 col = mix(vec3(0.043, 0.039, 0.035), vec3(0.82, 0.19, 0.11), glow * uAmt);
           gl_FragColor = vec4(col, max(a, glow * uAmt * 0.6));
         }`,
     });
