@@ -1,3 +1,5 @@
+import type { TeeCut } from '@/lib/tee';
+
 // Todo el contenido editable del sitio está acá: temas, Live Session, lanzamientos, fechas, integrantes, productos y links.
 
 const SPOTIFY_TRACK = 'https://open.spotify.com/track/';
@@ -82,18 +84,19 @@ export type Product = {
   name: string;
   kind: string;
   price: number | null; // en pesos; null = todavía sin precio
-  image?: string; // si no hay foto, se muestra un recuadro con el nombre
+  image?: string; // foto del producto; sin foto se ve un recuadro con el nombre
+  tee?: TeeCut; // remera en 3D con la estampa (va en lugar de la foto)
   sizes?: string[];
   soldOut?: boolean;
 };
 
+// Remeras negras con la estampa del perro adelante. `tee` elige el corte del modelo 3D:
+// 'clasica', 'boxy', 'musculosa' o 'sin-mangas'.
 export const products: Product[] = [
-  { id: 'remera', name: 'Remera tapa del disco', kind: 'Remera', price: null, sizes: ['S', 'M', 'L', 'XL'] },
-  { id: 'buzo', name: 'Buzo canguro logo', kind: 'Buzo', price: null, sizes: ['S', 'M', 'L', 'XL'] },
-  { id: 'cd', name: 'CD · Algo que se quiere meter en mí a la fuerza', kind: 'Disco', price: null, image: '/img/cover.jpg' },
-  { id: 'tote', name: 'Tote bag', kind: 'Accesorio', price: null },
-  { id: 'stickers', name: 'Pack de stickers', kind: 'Accesorio', price: null },
-  { id: 'limitada', name: '[Producto]', kind: 'Edición limitada', price: null, soldOut: true },
+  { id: 'remera-clasica', name: 'Remera clásica', kind: 'Remera', price: null, tee: 'clasica', sizes: ['S', 'M', 'L', 'XL'] },
+  { id: 'remera-boxy', name: 'Remera boxy', kind: 'Remera corta', price: null, tee: 'boxy', sizes: ['S', 'M', 'L', 'XL'] },
+  { id: 'musculosa', name: 'Musculosa', kind: 'Musculosa', price: null, tee: 'musculosa', sizes: ['S', 'M', 'L', 'XL'] },
+  { id: 'remera-sin-mangas', name: 'Remera sin mangas', kind: 'Sin mangas', price: null, tee: 'sin-mangas', sizes: ['S', 'M', 'L', 'XL'] },
 ];
 
 export const formatPrice = (p: number | null) =>

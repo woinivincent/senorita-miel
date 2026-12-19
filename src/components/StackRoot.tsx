@@ -7,5 +7,19 @@ import { useEffect, useState, type ReactNode } from 'react';
 export default function StackRoot({ children }: { children: ReactNode }) {
   const [on, setOn] = useState(false);
   useEffect(() => { setOn(true); }, []);
+
+  // The small logo in the bar appears only once the store has fully covered the cover.
+  useEffect(() => {
+    const header = document.querySelector('.site-header');
+    const next = document.getElementById('tienda');
+    if (!header || !next) return;
+    let raf = 0;
+    const check = () => { raf = 0; header.classList.toggle('logo-on', next.getBoundingClientRect().top <= 1); };
+    const onScroll = () => { if (!raf) raf = requestAnimationFrame(check); };
+    check();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    window.addEventListener('resize', onScroll);
+    return () => { window.removeEventListener('scroll', onScroll); window.removeEventListener('resize', onScroll); cancelAnimationFrame(raf); };
+  }, []);
   return <div className={on ? 'stack-on' : undefined}>{children}</div>;
 }

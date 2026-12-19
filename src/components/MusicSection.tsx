@@ -178,7 +178,7 @@ export default function MusicSection() {
           <p className="rv" style={{ margin: '16px 0 0', color: 'var(--grey)', fontSize: 15, letterSpacing: '0.06em' }}>{album.meta}</p>
           <div className="btn-row rv" style={{ marginTop: 28, gap: 14 }}>
             <a className="btn" href={links.album}>Escuchar</a>
-            <a className="btn" href="/tienda">Comprar CD</a>
+            <a className="btn" href="/tienda">Merch</a>
           </div>
 
           <ol className="tracklist">

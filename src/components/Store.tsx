@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react';
 import { formatPrice, products, type Product } from '@/data/site';
 import { useCart } from './CartProvider';
 import SeriCard from './SeriCard';
+import TeeView from './TeeView';
 
 const WHATSAPP = process.env.NEXT_PUBLIC_WHATSAPP ?? '';
 
@@ -15,6 +16,7 @@ function ProductCard({ p }: { p: Product }) {
       image={p.image}
       alt={p.name}
       placeholder={p.image ? undefined : `Foto ${p.name.toLowerCase()}`}
+      media={p.tee ? <TeeView cut={p.tee} label={`${p.name} negra con la estampa de Señorita Miel, en 3D`} /> : undefined}
       ratio="4 / 5"
       className={`product${p.soldOut ? ' sold-out' : ''}`}
     >

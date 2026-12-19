@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from 'react';
 import { formatPrice, type Product } from '@/data/site';
 import { prefersReducedMotion } from '@/lib/scene';
 import SeriCard from './SeriCard';
+import TeeView from './TeeView';
 
 const SPEED = 60; // px per second when it runs on its own
 const SCROLL_BOOST = 2; // extra px/s for each px the page scrolls
@@ -200,6 +201,7 @@ export default function StoreCarousel({ products }: { products: Product[] }) {
           image={p.image}
           alt={p.name}
           placeholder={`Foto ${p.name.toLowerCase()}`}
+          media={p.tee ? <TeeView cut={p.tee} label={`${p.name} negra con la estampa de Señorita Miel, en 3D`} /> : undefined}
           ratio="4 / 5"
           className={p.soldOut ? 'sold-out' : ''}
         >

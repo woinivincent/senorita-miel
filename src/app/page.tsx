@@ -90,8 +90,7 @@ export default function Home() {
               <p style={{ textAlign: 'center', color: 'var(--grey)' }}>Pronto anunciamos fechas.</p>
             )}
             <div className="dates-cta rv">
-              <p>¿Querés que toquemos en tu ciudad o en tu fiesta?</p>
-              <a className="btn" href="#contacto">Contratar a la banda</a>
+              <a className="btn" href="#contacto">Contactá a la banda</a>
             </div>
           </div>
         </section>

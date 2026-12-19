@@ -3,12 +3,13 @@ import type { CSSProperties, ReactNode } from 'react';
 
 // Card with the "misregistered screen print" hover: the photo turns to high-contrast
 // black and white and a ragged ochre copy shifts and shakes over it, while the card grows.
-// Without an image it shows a labelled placeholder (merch photos still to come).
+// Without an image it shows a labelled placeholder, or `media` (a 3D shirt) if given.
 export default function SeriCard({
   href,
   image,
   alt = '',
   placeholder,
+  media,
   ratio = '16 / 9',
   className = '',
   style,
@@ -18,6 +19,7 @@ export default function SeriCard({
   image?: string;
   alt?: string;
   placeholder?: string;
+  media?: ReactNode;
   ratio?: string;
   className?: string;
   style?: CSSProperties;
@@ -25,7 +27,9 @@ export default function SeriCard({
 }) {
   const art = (
     <div className="seri">
-      {image ? (
+      {media ? (
+        <div className="slot media" style={{ aspectRatio: ratio }}>{media}</div>
+      ) : image ? (
         <>
           <img src={image} alt={alt} style={{ aspectRatio: ratio }} />
           <img className="ghost" src={image} alt="" aria-hidden="true" />

@@ -22,10 +22,10 @@ Todo el contenido está en **`src/data/site.ts`**:
 - `releases`: lanzamientos anteriores.
 - `shows`: próximas fechas, que van en la Home justo después de la tienda. Si la lista queda vacía, se muestra "Pronto anunciamos fechas". `tickets` es el link a la venta de entradas (botón "Entradas"; sin link se ve "Entradas pronto"). `info` es opcional: link al flyer o al evento (botón "Más info"). Abajo de las fechas hay un botón "Contratar a la banda" que lleva al formulario de contacto.
 - `members`, `bio`: la sección Banda.
-- `products`: la tienda. `price` va en pesos (mientras esté en `null` se muestra "$ [precio]" y no se puede pagar con Mercado Pago). `image` es la foto en `public/img/`; sin foto se ve un recuadro con el nombre. Todos los productos aparecen en el carrusel de la Home, que está justo después de la portada. `soldOut: true` lo marca agotado.
+- `products`: la tienda. Por ahora son las 4 remeras negras con la estampa del perro. `price` va en pesos (mientras esté en `null` se muestra "$ [precio]" y no se puede pagar con Mercado Pago). `tee` elige el corte del modelo 3D ('clasica', 'boxy', 'musculosa' o 'sin-mangas'); un producto sin `tee` usa la foto de `image` o un recuadro con el nombre. Todos los productos aparecen en el carrusel de la Home. `soldOut: true` lo marca agotado.
 - `links`: Instagram, YouTube, Spotify y `email`, el mail de la banda. El mail se muestra en Banda y en el pie solo si está completo.
 
-Las imágenes están en `public/img/`. El logo es `logo.svg` (vector, color hueso). `logo-live-session.svg` es el nombre dibujado a mano de la tapa de Live Session, por si lo quieren usar.
+Las imágenes están en `public/img/`. `fechas-en-vivo.jpg` es el fondo de Próximas fechas. El logo es `logo.svg` (vector, color hueso). `logo-live-session.svg` es el nombre dibujado a mano de la tapa de Live Session, por si lo quieren usar.
 
 ## Cobros
 
@@ -51,6 +51,7 @@ La sección Contacto usa **Netlify Forms**: no hace falta servidor ni otro servi
 - `SmokeCanvas` + CSS en `globals.css`: al bajar, la portada se hunde en 3D mientras la tienda sube por encima, con humo en el borde.
 - `StoreCarousel`: el carrusel de la tienda en la Home. Es una cinta que avanza sola y en continuo, sin fin, y acelera un poco cuando se baja por la página. Frena suave con el mouse encima, con el botón Pausar o fuera de pantalla. Se puede arrastrar con el mouse o el dedo, y las flechas la mueven de a un producto. Con "reducir movimiento" no avanza sola. La velocidad se cambia en `SPEED`.
 - `MusicSection`: vinilo 3D que sale de la funda; al pasar por un tema, la púa va a su surco.
+- `TeeView` + `src/lib/tee.ts`: las remeras en 3D de la tienda, armadas en código, con la estampa (`public/img/remera-estampa.png`) adelante. Giran mientras tienen el mouse encima y vuelven al frente al salir; en celulares giran despacio solas. Un solo renderer WebGL dibuja todas.
 - `FisheyePhoto`: lente ojo de pez sobre la foto de la banda, sigue al mouse.
 - `SeriCard`: hover de "serigrafía corrida" en todas las tarjetas.
 - Intro: el título del disco entra a golpes y se quema.
