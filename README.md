@@ -51,7 +51,7 @@ La sección Contacto usa **Netlify Forms**: no hace falta servidor ni otro servi
 - `SmokeCanvas` + CSS en `globals.css`: al bajar, la portada se hunde en 3D mientras la tienda sube por encima, con humo en el borde.
 - `StoreCarousel`: el carrusel de la tienda en la Home. Es una cinta que avanza sola y en continuo, sin fin, y acelera un poco cuando se baja por la página. Frena suave con el mouse encima, con el botón Pausar o fuera de pantalla. Se puede arrastrar con el mouse o el dedo, y las flechas la mueven de a un producto. Con "reducir movimiento" no avanza sola. La velocidad se cambia en `SPEED`.
 - `MusicSection`: vinilo 3D que sale de la funda; al pasar por un tema, la púa va a su surco.
-- `TeeView` + `src/lib/tee.ts`: las remeras en 3D de la tienda, armadas en código, con la estampa (`public/img/remera-estampa.png`) adelante. Giran mientras tienen el mouse encima y vuelven al frente al salir; en celulares giran despacio solas. Un solo renderer WebGL dibuja todas.
+- `TeeView` + `src/lib/tee.ts`: las remeras en 3D de la tienda, armadas en código con forma de cuerpo (efecto "maniquí invisible": la tela toma la forma del torso pero el torso no se dibuja), con la estampa (`public/img/remera-estampa.png`) adelante. Giran mientras tienen el mouse encima y vuelven al frente al salir; en celulares giran despacio solas. Un solo renderer WebGL dibuja todas.
 - `FisheyePhoto`: lente ojo de pez sobre la foto de la banda, sigue al mouse.
 - `SeriCard`: hover de "serigrafía corrida" en todas las tarjetas.
 - Intro: el título del disco entra a golpes y se quema.
