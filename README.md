@@ -49,7 +49,7 @@ La sección Contacto usa **Netlify Forms**: no hace falta servidor ni otro servi
 
 - `BurnCanvas`: el cursor quema la foto de la portada, con el "sol" fijo arriba a la derecha.
 - `SmokeCanvas` + CSS en `globals.css`: al bajar, la portada se hunde en 3D mientras la tienda sube por encima, con humo en el borde.
-- `StoreCarousel`: el carrusel de la tienda en la Home. Avanza solo cada 3 segundos y vuelve a empezar sin corte; se frena con el mouse encima, al tocarlo, con el botón Pausar o fuera de pantalla, y no se mueve con "reducir movimiento".
+- `StoreCarousel`: el carrusel de la tienda en la Home. Es una cinta que avanza sola y en continuo, sin fin, y acelera un poco cuando se baja por la página. Frena suave con el mouse encima, con el botón Pausar o fuera de pantalla. Se puede arrastrar con el mouse o el dedo, y las flechas la mueven de a un producto. Con "reducir movimiento" no avanza sola. La velocidad se cambia en `SPEED`.
 - `MusicSection`: vinilo 3D que sale de la funda; al pasar por un tema, la púa va a su surco.
 - `FisheyePhoto`: lente ojo de pez sobre la foto de la banda, sigue al mouse.
 - `SeriCard`: hover de "serigrafía corrida" en todas las tarjetas.
