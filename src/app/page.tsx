@@ -67,7 +67,6 @@ export default function Home() {
               <a className="btn" href={links.album}>Escuchar / Comprar</a>
             </div>
           </div>
-          <a className="next" href={`#${panels[0].id}`}>{panels[0].title} <span className="bob" aria-hidden="true">⌄</span></a>
         </section>
 
         {panels.map((p) => (
@@ -83,7 +82,6 @@ export default function Home() {
                 <a className="btn" href={p.listen}>Escuchar</a>
               </div>
             </div>
-            <a className="next" href={p.next.href}>{p.next.label} <span className="bob" aria-hidden="true">⌄</span></a>
           </section>
         ))}
 

@@ -42,7 +42,6 @@ export const panels = [
     position: 'center',
     video: 'https://youtu.be/Y4KayGOwWxM',
     listen: SPOTIFY_TRACK + '7fSxlosTwz6BqDLOsKAtkG',
-    next: { href: '#luna', label: 'Luna de nylon' },
   },
   {
     id: 'luna',
@@ -52,7 +51,6 @@ export const panels = [
     position: 'center 35%',
     video: 'https://youtu.be/6i5hO0kuThU',
     listen: SPOTIFY_TRACK + '73XX678FCf5k7BoxUeytmC',
-    next: { href: '#musica', label: 'El disco' },
   },
 ];
 

@@ -75,10 +75,6 @@ img { display: block; max-width: 100%; }
   padding: 0 32px; text-align: center; pointer-events: none;
 }
 .panel .center .btn-row { justify-content: center; margin-top: 36px; pointer-events: auto; }
-.panel .next {
-  position: absolute; left: 50%; bottom: 36px; transform: translateX(-50%);
-  text-decoration: none; font-size: 15px; letter-spacing: 0.16em; text-transform: uppercase; white-space: nowrap;
-}
 .hero-logo { width: 600px; max-width: 86%; height: auto; margin: 0 0 34px; filter: drop-shadow(0 4px 24px rgba(0, 0, 0, 0.5)); }
 
 /* Album */
@@ -205,10 +201,8 @@ img { display: block; max-width: 100%; }
 /* Load and scroll animations */
 @keyframes rise { from { opacity: 0; transform: translateY(28px); } }
 @keyframes intro { from { opacity: 0; letter-spacing: 0.32em; filter: blur(12px); } }
-@keyframes bob { 50% { transform: translateY(5px); } }
 .intro { animation: intro 1.8s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
 .intro2 { animation: rise 1.2s 0.7s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
-.bob { display: inline-block; animation: bob 2.2s ease-in-out infinite; }
 @supports (animation-timeline: view()) {
   .rv { animation: rise linear both; animation-timeline: view(); animation-range: entry 0% cover 25%; }
   @keyframes flip { from { opacity: 0; transform: perspective(900px) rotateX(-70deg) translateY(24px); } }
@@ -254,7 +248,7 @@ img { display: block; max-width: 100%; }
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
   .stack-on .fx-intro { display: none; }
-  .rv, .bob, .intro, .intro2, .flip, .stack-on .push, .stack-on .stk { animation: none; }
+  .rv, .intro, .intro2, .flip, .stack-on .push, .stack-on .stk { animation: none; }
   .btn, .row, .prod, .seri img { transition: none !important; animation: none !important; }
   .prod:hover, .prod:focus-visible, .prod:focus-within { transform: none; }
   .prod:hover .seri img.ghost, .prod:focus-visible .seri img.ghost { transform: translate(8px, -6px); }
