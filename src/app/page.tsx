@@ -7,27 +7,12 @@ import MusicSection from '@/components/MusicSection';
 import SeriCard from '@/components/SeriCard';
 import SmokeCanvas from '@/components/SmokeCanvas';
 import StackRoot from '@/components/StackRoot';
-import { album, bio, formatPrice, links, liveSession, members, panels, products, shows } from '@/data/site';
-
-// The stacked panels: each section sinks back while the next one slides over it.
-// Built from `panels`, so adding a panel in src/data/site.ts is enough.
-function stackCss() {
-  const ids = ['inicio', ...panels.map((p) => p.id), 'musica'].map((id) => id.replace(/[^a-zA-Z0-9_-]/g, ''));
-  const tl = (i: number) => `--p${i}`;
-  const rules = [
-    `.stack-on .stack { timeline-scope: ${ids.slice(1).map((_, i) => tl(i + 1)).join(', ')}; }`,
-    ...ids.slice(1).map((id, i) => `.stack-on #${id} { view-timeline-name: ${tl(i + 1)}; }`),
-    `.stack-on .push { animation: push linear both; animation-timeline: ${tl(1)}; animation-range: entry 0% entry 65%; }`,
-    ...ids.slice(0, -1).map((id, i) => `.stack-on #${id} { animation: sink linear both; animation-timeline: ${tl(i + 1)}; animation-range: entry 0% entry 100%; }`),
-  ];
-  return `@supports (animation-timeline: view()) { @media (prefers-reduced-motion: no-preference) {\n${rules.join('\n')}\n} }`;
-}
+import StoreCarousel from '@/components/StoreCarousel';
+import { album, bio, links, liveSession, members, products, shows } from '@/data/site';
 
 export default function Home() {
-  const featured = products.filter((p) => p.featured);
   return (
     <StackRoot>
-      <style dangerouslySetInnerHTML={{ __html: stackCss() }} />
       <header className="site-header">
         <nav>
           <a href="#inicio" className="logo-link" aria-label="Señorita Miel, inicio">
@@ -52,7 +37,7 @@ export default function Home() {
       </div>
 
       <main className="stack">
-        <SmokeCanvas ids={[...panels.map((p) => p.id), 'musica']} />
+        <SmokeCanvas ids={['tienda']} />
 
         <section id="inicio" className="panel stk">
           <img className="bg" src="/img/band-sepia.jpg" alt="Las cinco integrantes de Señorita Miel frente a una pared de ladrillos, foto con lente ojo de pez" style={{ objectPosition: 'center 40%' }} />
@@ -71,21 +56,45 @@ export default function Home() {
           </div>
         </section>
 
-        {panels.map((p) => (
-          <section key={p.id} id={p.id} className="panel stk">
-            <img className="bg" src={p.image} alt={p.alt} style={{ objectPosition: p.position }} />
-            <div className="shade" />
-            <BurnCanvas />
-            <div className="center rv">
-              <p className="label" style={{ margin: '0 0 18px', color: 'var(--grey)' }}>Video</p>
-              <h2 className="h-display">{p.title}</h2>
-              <div className="btn-row">
-                <a className="btn" href={p.video}>Ver video</a>
-                <a className="btn" href={p.listen}>Escuchar</a>
+        {/* Right after the cover: the store, then the upcoming shows */}
+        <section id="tienda" className="section store-strip">
+          <div className="wrap">
+            <h2 className="h-section flip">Tienda</h2>
+            <StoreCarousel products={products} />
+            <p style={{ margin: '44px 0 0', textAlign: 'center' }}>
+              <a className="btn" href="/tienda">Ver toda la tienda</a>
+            </p>
+          </div>
+        </section>
+
+        <section id="fechas" className="section">
+          <div className="wrap" style={{ maxWidth: 1100 }}>
+            <h2 className="h-section flip">Próximas fechas</h2>
+            {shows.length ? (
+              <div className="dates">
+                {shows.map((s, i) => (
+                  <div key={i} className="row rv">
+                    <span className="date">{s.date}</span>
+                    <span className="city">{s.city}</span>
+                    <span className="venue">{s.venue}</span>
+                    <span className="ctas">
+                      {s.info && <a className="btn btn-sm" href={s.info}>Más info</a>}
+                      {s.tickets
+                        ? <a className="btn btn-sm btn-solid" href={s.tickets}>Entradas</a>
+                        : <span className="btn btn-sm soon" aria-disabled="true">Entradas pronto</span>}
+                    </span>
+                  </div>
+                ))}
               </div>
+            ) : (
+              <p style={{ textAlign: 'center', color: 'var(--grey)' }}>Pronto anunciamos fechas.</p>
+            )}
+            <div className="dates-cta rv">
+              <p>¿Querés que toquemos en tu ciudad o en tu fiesta?</p>
+              <a className="btn" href="#contacto">Contratar a la banda</a>
             </div>
-          </section>
-        ))}
+          </div>
+        </section>
 
         <MusicSection />
       </main>
@@ -115,44 +124,6 @@ export default function Home() {
               </ol>
             </div>
           </div>
-        </div>
-      </section>
-
-      <section className="section store-strip">
-        <div className="wrap">
-          <h2 className="h-section flip">Tienda</h2>
-          <div className="grid">
-            {featured.map((p) => (
-              <SeriCard key={p.id} href="/tienda" image={p.image} alt={p.name} placeholder={`Foto ${p.name.toLowerCase()}`} ratio="1 / 1">
-                <p className="name">{p.name}</p>
-                <p className="price">{formatPrice(p.price)}</p>
-                <span className="btn btn-sm">Comprar</span>
-              </SeriCard>
-            ))}
-          </div>
-          <p style={{ margin: '44px 0 0', textAlign: 'center' }}>
-            <a className="btn" href="/tienda">Ver toda la tienda</a>
-          </p>
-        </div>
-      </section>
-
-      <section id="fechas" className="section">
-        <div className="wrap" style={{ maxWidth: 1100 }}>
-          <h2 className="h-section flip">Fechas</h2>
-          {shows.length ? (
-            <div className="dates">
-              {shows.map((s, i) => (
-                <div key={i} className="row rv">
-                  <span className="date">{s.date}</span>
-                  <span className="city">{s.city}</span>
-                  <span className="venue">{s.venue}</span>
-                  {s.tickets && <a className="btn btn-sm" href={s.tickets}>Entradas</a>}
-                </div>
-              ))}
-            </div>
-          ) : (
-            <p style={{ textAlign: 'center', color: 'var(--grey)' }}>Pronto anunciamos fechas.</p>
-          )}
         </div>
       </section>
 

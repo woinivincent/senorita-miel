@@ -32,28 +32,6 @@ export const tracks: Track[] = [
   { n: '11', name: 'Ojos en llamas', dur: '4:59', url: SPOTIFY_TRACK + '5GvMMRy7IwWuZ89gXtWQ69' },
 ];
 
-// Paneles a pantalla completa que se apilan al bajar, después de la portada.
-export const panels = [
-  {
-    id: 'encuentro',
-    title: 'Encuentro violento',
-    image: '/img/cover-crowd.jpg',
-    alt: 'Tapa del disco: una bengala encendida frente a la multitud',
-    position: 'center',
-    video: 'https://youtu.be/Y4KayGOwWxM',
-    listen: SPOTIFY_TRACK + '7fSxlosTwz6BqDLOsKAtkG',
-  },
-  {
-    id: 'luna',
-    title: 'Luna de nylon',
-    image: '/img/band-warm.jpg',
-    alt: 'Retrato de las cinco integrantes de Señorita Miel',
-    position: 'center 35%',
-    video: 'https://youtu.be/6i5hO0kuThU',
-    listen: SPOTIFY_TRACK + '73XX678FCf5k7BoxUeytmC',
-  },
-];
-
 export const releases = [
   { title: 'Dr. Jekyll', meta: '2025 · Single', image: '/img/jekyll.jpg', alt: 'Tapa del single Dr. Jekyll', url: 'https://open.spotify.com/album/2sgt1nLWHgYv06BvEDkqto' },
   { title: 'Live Session', meta: '2023 · EP en vivo', image: '/img/live.jpg', alt: 'Tapa del EP Live Session', url: 'https://open.spotify.com/album/6wfmDJ1Nvhv7HzsIECQZiB' },
@@ -78,7 +56,9 @@ export const liveSession = {
   ],
 };
 
-export type Show = { date: string; city: string; venue: string; tickets?: string };
+// tickets: link a la venta de entradas (botón "Entradas"). Sin link se muestra "Entradas pronto".
+// info: link opcional al flyer, la publicación o el evento (botón "Más info").
+export type Show = { date: string; city: string; venue: string; tickets?: string; info?: string };
 
 // Vacío = se muestra "Pronto anunciamos fechas".
 export const shows: Show[] = [
@@ -105,14 +85,13 @@ export type Product = {
   image?: string; // si no hay foto, se muestra un recuadro con el nombre
   sizes?: string[];
   soldOut?: boolean;
-  featured?: boolean; // aparece en la Home
 };
 
 export const products: Product[] = [
-  { id: 'remera', name: 'Remera tapa del disco', kind: 'Remera', price: null, sizes: ['S', 'M', 'L', 'XL'], featured: true },
-  { id: 'buzo', name: 'Buzo canguro logo', kind: 'Buzo', price: null, sizes: ['S', 'M', 'L', 'XL'], featured: true },
-  { id: 'cd', name: 'CD · Algo que se quiere meter en mí a la fuerza', kind: 'Disco', price: null, image: '/img/cover.jpg', featured: true },
-  { id: 'tote', name: 'Tote bag', kind: 'Accesorio', price: null, featured: true },
+  { id: 'remera', name: 'Remera tapa del disco', kind: 'Remera', price: null, sizes: ['S', 'M', 'L', 'XL'] },
+  { id: 'buzo', name: 'Buzo canguro logo', kind: 'Buzo', price: null, sizes: ['S', 'M', 'L', 'XL'] },
+  { id: 'cd', name: 'CD · Algo que se quiere meter en mí a la fuerza', kind: 'Disco', price: null, image: '/img/cover.jpg' },
+  { id: 'tote', name: 'Tote bag', kind: 'Accesorio', price: null },
   { id: 'stickers', name: 'Pack de stickers', kind: 'Accesorio', price: null },
   { id: 'limitada', name: '[Producto]', kind: 'Edición limitada', price: null, soldOut: true },
 ];

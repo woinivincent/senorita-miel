@@ -18,12 +18,11 @@ Para producción: `npm run build` y `npm start`, o subirlo a Vercel tal cual.
 Todo el contenido está en **`src/data/site.ts`**:
 
 - `tracks`: temas del disco, duraciones y links de Spotify. Las duraciones también ubican la púa del vinilo en el surco de cada tema.
-- `panels`: las secciones a pantalla completa de los videos ("Encuentro violento", "Luna de nylon"). Para sumar otra, agregá un elemento.
 - `liveSession`: la sección Live Session, con la tapa, el link a la playlist completa y uno por cada video.
 - `releases`: lanzamientos anteriores.
-- `shows`: fechas. Si la lista queda vacía, se muestra "Pronto anunciamos fechas". `tickets` es el link a la venta de entradas; si una fecha no lo tiene, no se muestra el botón "Entradas".
+- `shows`: próximas fechas, que van en la Home justo después de la tienda. Si la lista queda vacía, se muestra "Pronto anunciamos fechas". `tickets` es el link a la venta de entradas (botón "Entradas"; sin link se ve "Entradas pronto"). `info` es opcional: link al flyer o al evento (botón "Más info"). Abajo de las fechas hay un botón "Contratar a la banda" que lleva al formulario de contacto.
 - `members`, `bio`: la sección Banda.
-- `products`: la tienda. `price` va en pesos (mientras esté en `null` se muestra "$ [precio]" y no se puede pagar con Mercado Pago). `image` es la foto en `public/img/`; sin foto se ve un recuadro con el nombre. `featured: true` lo muestra en la Home. `soldOut: true` lo marca agotado.
+- `products`: la tienda. `price` va en pesos (mientras esté en `null` se muestra "$ [precio]" y no se puede pagar con Mercado Pago). `image` es la foto en `public/img/`; sin foto se ve un recuadro con el nombre. Todos los productos aparecen en el carrusel de la Home, que está justo después de la portada. `soldOut: true` lo marca agotado.
 - `links`: Instagram, YouTube, Spotify y `email`, el mail de la banda. El mail se muestra en Banda y en el pie solo si está completo.
 
 Las imágenes están en `public/img/`. El logo es `logo.svg` (vector, color hueso). `logo-live-session.svg` es el nombre dibujado a mano de la tapa de Live Session, por si lo quieren usar.
@@ -48,8 +47,9 @@ La sección Contacto usa **Netlify Forms**: no hace falta servidor ni otro servi
 
 ## Efectos
 
-- `BurnCanvas`: el cursor quema la foto (portada y secciones de video). En la portada además está el "sol" fijo arriba a la derecha.
-- `SmokeCanvas` + CSS en `globals.css` y `stackCss()` en `src/app/page.tsx`: las secciones a pantalla completa se apilan y la anterior se hunde en 3D al bajar, con humo en el borde.
+- `BurnCanvas`: el cursor quema la foto de la portada, con el "sol" fijo arriba a la derecha.
+- `SmokeCanvas` + CSS en `globals.css`: al bajar, la portada se hunde en 3D mientras la tienda sube por encima, con humo en el borde.
+- `StoreCarousel`: el carrusel de la tienda en la Home. Avanza solo cada 3 segundos y vuelve a empezar sin corte; se frena con el mouse encima, al tocarlo, con el botón Pausar o fuera de pantalla, y no se mueve con "reducir movimiento".
 - `MusicSection`: vinilo 3D que sale de la funda; al pasar por un tema, la púa va a su surco.
 - `FisheyePhoto`: lente ojo de pez sobre la foto de la banda, sigue al mouse.
 - `SeriCard`: hover de "serigrafía corrida" en todas las tarjetas.

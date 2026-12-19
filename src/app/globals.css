@@ -135,9 +135,28 @@ img { display: block; max-width: 100%; }
 
 /* Store strip on the Home */
 .store-strip { background: #100f0d; }
-.store-strip .card { flex: 1 1 240px; text-align: center; }
-.store-strip .name { margin: 18px 0 4px; font-size: 16px; letter-spacing: 0.04em; }
-.store-strip .price { margin: 0 0 14px; color: var(--grey); font-size: 15px; }
+
+/* Store carousel (home): one row that scrolls sideways and snaps to each product */
+.carousel { position: relative; }
+.carousel .track {
+  display: flex; gap: 24px; margin: 0; padding: 10px 0 18px; list-style: none;
+  overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; overscroll-behavior-x: contain;
+}
+.carousel .track::-webkit-scrollbar { display: none; }
+.carousel .slide { flex: 0 0 clamp(220px, 23%, 290px); scroll-snap-align: start; }
+.carousel .card { display: block; text-align: center; }
+.carousel .kind { display: block; margin: 16px 0 0; font-family: var(--mono); font-size: 11px; letter-spacing: 0.16em; text-transform: uppercase; color: var(--grey-2); }
+.carousel .name { margin: 6px 0 4px; font-size: 16px; letter-spacing: 0.04em; line-height: 1.35; }
+.carousel .price { margin: 0 0 14px; color: var(--grey); font-size: 15px; }
+.carousel .sold-out .seri { opacity: 0.55; }
+.carousel .controls { display: flex; justify-content: center; align-items: center; gap: 12px; margin-top: 18px; }
+.carousel .controls button {
+  min-width: 46px; min-height: 46px; padding: 0 14px; border: 1px solid #3a362c; background: transparent; color: var(--bone);
+  font-family: var(--mono); font-size: 13px; letter-spacing: 0.12em; text-transform: uppercase; cursor: pointer;
+}
+.carousel .controls button:hover, .carousel .controls button:focus-visible { border-color: var(--bone); }
+.carousel .controls .pause { min-width: 120px; }
+@media (max-width: 600px) { .carousel .slide { flex-basis: 72%; } }
 
 /* Dates */
 .dates { border-top: 1px solid var(--line); }
@@ -145,6 +164,16 @@ img { display: block; max-width: 100%; }
 .dates .date { font-family: var(--mono); font-size: 15px; width: 110px; }
 .dates .city { flex: 1 1 200px; letter-spacing: 0.04em; }
 .dates .venue { flex: 1 1 200px; color: var(--grey); }
+.dates .ctas { display: flex; flex-wrap: wrap; gap: 10px; margin-left: auto; }
+/* On wider screens the dates line up in columns: date, city, venue, buttons */
+@media (min-width: 721px) {
+  .dates .row { display: grid; grid-template-columns: 120px minmax(0, 1fr) minmax(0, 1fr) auto; gap: 12px 32px; }
+  .dates .city, .dates .venue { flex: none; }
+}
+.dates .btn-solid { border: 1px solid var(--bone); font-size: 13px; letter-spacing: 0.16em; text-transform: uppercase; font-weight: 600; min-height: 0; }
+.dates .soon { opacity: 0.45; cursor: default; pointer-events: none; }
+.dates-cta { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 16px 28px; margin-top: 56px; text-align: center; }
+.dates-cta p { margin: 0; color: var(--grey); }
 
 /* Band */
 .band { display: flex; flex-wrap: wrap; gap: 72px; align-items: center; }
@@ -252,8 +281,18 @@ img { display: block; max-width: 100%; }
   @keyframes sink { to { transform: perspective(1400px) rotateX(9deg) scale(0.86) translateY(-3%); filter: brightness(0.22); } }
   @keyframes push { to { transform: perspective(700px) translateZ(520px); opacity: 0; filter: blur(8px); } }
   .stack-on .stk { position: sticky; top: 0; transform-origin: 50% 0%; }
-  .stack-on #musica { position: relative; background: var(--black); }
-  /* The timelines and the sink animation of each panel are generated from `panels` in src/app/page.tsx. */
+  /* The sections after the cover slide over it, so they need their own background */
+  .stack-on .stack > .section { position: relative; background: var(--black); }
+  .stack-on .stack > .store-strip { background: #100f0d; }
+}
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    /* The cover sinks back while the store slides over it */
+    .stack-on .stack { timeline-scope: --next; }
+    .stack-on #tienda { view-timeline-name: --next; }
+    .stack-on .push { animation: push linear both; animation-timeline: --next; animation-range: entry 0% entry 65%; }
+    .stack-on #inicio { animation: sink linear both; animation-timeline: --next; animation-range: entry 0% entry 100%; }
+  }
 }
 
 @media (max-width: 720px) {
