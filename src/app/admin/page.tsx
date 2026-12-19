@@ -16,6 +16,11 @@ export default async function Admin() {
           El panel está apagado. Para prenderlo, cargá la variable <code>ADMIN_PASSWORD</code> (8 caracteres o más) en Netlify,
           en Site configuration → Environment variables, y volvé a publicar.
         </p>
+        <p className="admin-hint" style={{ marginTop: 12 }}>
+          {process.env.ADMIN_PASSWORD
+            ? 'La variable llega al sitio, pero tiene menos de 8 caracteres.'
+            : 'La variable no llega al sitio: revisá el nombre exacto, que esté habilitada para Functions y que hayas publicado después de cargarla.'}
+        </p>
       </main>
     );
   }
