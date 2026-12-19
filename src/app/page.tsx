@@ -1,12 +1,13 @@
 /* eslint-disable @next/next/no-img-element */
 import BurnCanvas from '@/components/BurnCanvas';
 import FisheyePhoto from '@/components/FisheyePhoto';
+import ContactForm from '@/components/ContactForm';
 import Footer from '@/components/Footer';
 import MusicSection from '@/components/MusicSection';
 import SeriCard from '@/components/SeriCard';
 import SmokeCanvas from '@/components/SmokeCanvas';
 import StackRoot from '@/components/StackRoot';
-import { album, bio, formatPrice, links, members, panels, products, shows, videos } from '@/data/site';
+import { album, bio, formatPrice, links, liveSession, members, panels, products, shows } from '@/data/site';
 
 // The stacked panels: each section sinks back while the next one slides over it.
 // Built from `panels`, so adding a panel in src/data/site.ts is enough.
@@ -34,10 +35,11 @@ export default function Home() {
           </a>
           <div className="menu">
             <a href="#musica">Música</a>
-            <a href="#videos">Videos</a>
+            <a href="#live">Live Session</a>
             <a href="#fechas">Fechas</a>
             <a href="/tienda">Tienda</a>
             <a href="#banda">Banda</a>
+            <a href="#contacto">Contacto</a>
           </div>
         </nav>
       </header>
@@ -63,7 +65,7 @@ export default function Home() {
               <h1 className="h-display intro" style={{ maxWidth: 1180 }}>{album.title}</h1>
             </div>
             <div className="btn-row intro2">
-              <a className="btn" href="#videos">Ver videos</a>
+              <a className="btn" href="#live">Live Session</a>
               <a className="btn" href={links.album}>Escuchar / Comprar</a>
             </div>
           </div>
@@ -88,15 +90,30 @@ export default function Home() {
         <MusicSection />
       </main>
 
-      <section id="videos" className="section">
+      <section id="live" className="section">
         <div className="wrap">
-          <h2 className="h-section flip">Videos</h2>
-          <div className="grid">
-            {videos.map((v) => (
-              <SeriCard key={v.title} href={v.url} image={v.image} alt={`Video de ${v.title}`}>
-                <p className="title">{v.title}</p>
-              </SeriCard>
-            ))}
+          <h2 className="h-section flip">{liveSession.title}</h2>
+          <div className="album live">
+            <div className="stage-col">
+              <SeriCard href={liveSession.playlist} image={liveSession.cover} alt="Tapa de Live Session con el nombre de Señorita Miel dibujado a mano" ratio="1 / 1" />
+            </div>
+            <div className="info">
+              <p className="label rv" style={{ margin: '0 0 16px', color: 'var(--ochre)' }}>En vivo</p>
+              <p className="rv" style={{ margin: 0, color: 'var(--grey)', fontSize: 15, letterSpacing: '0.06em' }}>{liveSession.meta}</p>
+              <div className="btn-row rv" style={{ marginTop: 28, gap: 14 }}>
+                <a className="btn" href={liveSession.playlist}>Ver la sesión completa</a>
+                <a className="btn" href={liveSession.spotify}>Escuchar</a>
+              </div>
+              <ol className="tracklist">
+                {liveSession.videos.map((v) => (
+                  <li key={v.n} className="row rv">
+                    <span className="n">{v.n}</span>
+                    <a href={v.url}>{v.title}</a>
+                    <span className="dur">Ver en YouTube</span>
+                  </li>
+                ))}
+              </ol>
+            </div>
           </div>
         </div>
       </section>
@@ -150,12 +167,22 @@ export default function Home() {
                 <li key={m.name}><span>{m.name}</span><span>{m.role}</span></li>
               ))}
             </ul>
-            {links.pressMail && (
+            {links.email && (
               <p className="rv" style={{ margin: '32px 0 0', fontSize: 15, color: 'var(--grey)' }}>
-                Prensa y contrataciones: <a href={`mailto:${links.pressMail}`}>{links.pressMail}</a>
+                Prensa y contrataciones: <a href={`mailto:${links.email}`}>{links.email}</a>
               </p>
             )}
           </div>
+        </div>
+      </section>
+
+      <section id="contacto" className="section">
+        <div className="wrap" style={{ maxWidth: 900 }}>
+          <h2 className="h-section flip">Contacto</h2>
+          <p className="rv" style={{ margin: '-24px auto 40px', textAlign: 'center', color: 'var(--grey)', maxWidth: 560 }}>
+            Shows, prensa, la tienda o lo que sea: escribinos y te respondemos.
+          </p>
+          <ContactForm />
         </div>
       </section>
 

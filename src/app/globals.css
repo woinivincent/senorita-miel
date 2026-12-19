@@ -101,10 +101,11 @@ img { display: block; max-width: 100%; }
 .card { flex: 1 1 360px; min-width: 0; color: var(--bone); text-decoration: none; }
 .card .title { margin: 16px 0 0; font-size: 16px; letter-spacing: 0.14em; text-transform: uppercase; }
 .card .meta { margin: 2px 0 0; font-family: var(--mono); font-size: 12px; color: var(--grey-2); }
-/* Videos: 4 across on wide screens, 2 on medium, 1 on phones, so no card is left alone on a row */
-#videos .grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); }
-@media (max-width: 1100px) { #videos .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-@media (max-width: 600px) { #videos .grid { grid-template-columns: minmax(0, 1fr); } }
+/* Live Session: cover on the left, one row per video on the right */
+.live { align-items: center; }
+.live .stage-col { max-width: 520px; }
+.live .tracklist { margin-top: 36px; }
+.live .tracklist li { padding: 16px 10px; font-size: 18px; }
 .slot {
   width: 100%; background: var(--slot); color: var(--grey-2);
   display: flex; align-items: center; justify-content: center; font-family: var(--mono); font-size: 12px; line-height: 1.4;
@@ -163,6 +164,7 @@ img { display: block; max-width: 100%; }
 }
 .site-footer .social { display: flex; flex-wrap: wrap; gap: 28px; letter-spacing: 0.12em; text-transform: uppercase; }
 .site-footer .social a { text-decoration: none; }
+.site-footer .social a.mail { text-transform: none; letter-spacing: 0.04em; }
 .newsletter { display: flex; border-bottom: 1px solid var(--bone); }
 .newsletter input { min-height: 44px; width: 240px; padding: 0; border: 0; background: transparent; color: var(--bone); font: inherit; font-size: 15px; }
 .newsletter button { min-height: 44px; padding: 0 0 0 14px; border: 0; background: transparent; color: var(--bone); font-size: 13px; letter-spacing: 0.16em; text-transform: uppercase; cursor: pointer; }
@@ -200,6 +202,19 @@ img { display: block; max-width: 100%; }
 .cart .actions { display: flex; flex-direction: column; gap: 10px; }
 .cart .actions .btn { text-align: center; text-transform: none; letter-spacing: 0; font-weight: 700; font-size: 16px; }
 .cart .note { margin: 14px 0 0; color: var(--grey); font-size: 14px; }
+.contact-form { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 22px 24px; }
+.contact-form label { display: flex; flex-direction: column; gap: 8px; font-family: var(--mono); font-size: 12px; letter-spacing: 0.16em; text-transform: uppercase; color: var(--grey); }
+.contact-form input, .contact-form select, .contact-form textarea {
+  min-height: 48px; padding: 12px 14px; border: 1px solid #3a362c; background: var(--panel); color: var(--bone);
+  font-family: var(--sans); font-size: 16px; letter-spacing: normal; text-transform: none; border-radius: 0;
+}
+.contact-form textarea { resize: vertical; }
+.contact-form input:focus, .contact-form select:focus, .contact-form textarea:focus { outline: 2px solid var(--ochre); outline-offset: 0; border-color: var(--ochre); }
+.contact-form .wide { grid-column: 1 / -1; }
+.contact-form .btn-solid { padding: 0 36px; cursor: pointer; }
+.contact-form .error { color: #e8a08a; font-size: 14px; margin: 12px 0 0; }
+.contact-done { text-align: center; padding: 28px 20px; border: 1px solid var(--ochre); margin: 0; }
+@media (max-width: 600px) { .contact-form { grid-template-columns: minmax(0, 1fr); } }
 .cart .error { color: #e8a08a; font-size: 14px; margin: 10px 0 0; }
 
 /* Load and scroll animations */
@@ -245,6 +260,10 @@ img { display: block; max-width: 100%; }
   .wrap { padding: 88px 20px; }
   .site-header nav { padding: 16px 20px; }
   .site-header .menu { gap: 18px; font-size: 12px; }
+  /* Six links don't fit on a phone: keep them on one line that scrolls sideways instead of wrapping over the page */
+  .site-header nav { min-width: 0; }
+  .site-header .menu { flex-wrap: nowrap; overflow-x: auto; max-width: 100%; white-space: nowrap; scrollbar-width: none; padding-bottom: 4px; }
+  .site-header .menu::-webkit-scrollbar { display: none; }
   .logo-link img { height: 44px; }
   .album, .band { gap: 40px; }
 }

@@ -1,6 +1,6 @@
 # Señorita Miel — sitio web
 
-Sitio de la banda: Home con el disco, videos, fechas y banda, y una tienda de merch con carrito.
+Sitio de la banda: Home con el disco, los videos, la Live Session, fechas y banda, y una tienda de merch con carrito.
 Hecho con Next.js 14 (App Router), TypeScript y Three.js.
 
 ## Correrlo
@@ -19,11 +19,12 @@ Todo el contenido está en **`src/data/site.ts`**:
 
 - `tracks`: temas del disco, duraciones y links de Spotify. Las duraciones también ubican la púa del vinilo en el surco de cada tema.
 - `panels`: las secciones a pantalla completa de los videos ("Encuentro violento", "Luna de nylon"). Para sumar otra, agregá un elemento.
-- `videos`, `releases`: tarjetas de videos y lanzamientos anteriores.
+- `liveSession`: la sección Live Session, con la tapa, el link a la playlist completa y uno por cada video.
+- `releases`: lanzamientos anteriores.
 - `shows`: fechas. Si la lista queda vacía, se muestra "Pronto anunciamos fechas". `tickets` es el link a la venta de entradas; si una fecha no lo tiene, no se muestra el botón "Entradas".
 - `members`, `bio`: la sección Banda.
 - `products`: la tienda. `price` va en pesos (mientras esté en `null` se muestra "$ [precio]" y no se puede pagar con Mercado Pago). `image` es la foto en `public/img/`; sin foto se ve un recuadro con el nombre. `featured: true` lo muestra en la Home. `soldOut: true` lo marca agotado.
-- `links`: Instagram, YouTube, Spotify y el mail de prensa.
+- `links`: Instagram, YouTube, Spotify y `email`, el mail de la banda. El mail se muestra en Banda y en el pie solo si está completo.
 
 Las imágenes están en `public/img/`. El logo es `logo.svg` (vector, color hueso). `logo-live-session.svg` es el nombre dibujado a mano de la tapa de Live Session, por si lo quieren usar.
 
@@ -35,6 +36,15 @@ El carrito sirve para las dos opciones, y se puede usar una sola o las dos:
 - **Mercado Pago (Checkout Pro)**: poné el Access Token de la cuenta de la banda en `MP_ACCESS_TOKEN` y la URL del sitio en `NEXT_PUBLIC_SITE_URL`. El botón aparece solo si hay token. Los precios se toman siempre del servidor (`src/data/site.ts`), no del navegador. Después del pago, Mercado Pago vuelve a `/tienda?pago=ok|pendiente|error` y se muestra el aviso; con `pago=ok` el carrito se vacía. Mercado Pago no pide la dirección de envío: la banda recibe el email del comprador y el talle va en el nombre del producto. Si hay número de WhatsApp, el aviso de pago aprobado invita a mandar nombre y dirección por ahí.
 
 Las variables `NEXT_PUBLIC_*` se leen al compilar: si las cambiás, volvé a correr el build.
+
+## Formulario de contacto
+
+La sección Contacto usa **Netlify Forms**: no hace falta servidor ni otro servicio. Netlify registra el formulario al compilar a partir de `public/__forms.html`, y `src/components/ContactForm.tsx` le manda los datos.
+
+- En Netlify, la primera vez: **Forms → Enable form detection** y después volver a publicar el sitio.
+- Los mensajes aparecen en **Forms → contacto**. Para recibirlos por mail: **Site configuration → Notifications → Emails and webhooks → Form submission notifications**.
+- Si se agrega o cambia un campo en `ContactForm.tsx`, hay que hacer lo mismo en `public/__forms.html`.
+- Funciona solo en Netlify: en `npm run dev` el envío da error.
 
 ## Efectos
 
@@ -50,6 +60,6 @@ Todo respeta "reducir movimiento" del sistema (queda un cuadro fijo) y, si el na
 ## Pendiente
 
 - Fotos del merch, precios, talles y stock.
-- Links reales de Instagram y YouTube, y mail de prensa.
+- Links reales de Instagram y YouTube, y el mail de la banda (`links.email`).
 - Conectar el formulario de novedades del pie a la lista de correo que usen (`src/components/Footer.tsx`). Mientras no esté conectado queda oculto: cuando lo esté, poner `NEWSLETTER_ENABLED = true`.
 - Confirmar con Melina Zapatelli el uso de sus fotos en el sitio.

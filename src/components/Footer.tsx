@@ -23,6 +23,7 @@ export default function Footer() {
           <a href={links.instagram}>Instagram</a>
           <a href={links.youtube}>YouTube</a>
           <a href={links.spotify}>Spotify</a>
+          {links.email && <a className="mail" href={`mailto:${links.email}`}>{links.email}</a>}
         </div>
         {!NEWSLETTER_ENABLED ? null : sent ? (
           <p style={{ margin: 0, color: 'var(--bone)' }}>Listo, te avisamos de las novedades.</p>

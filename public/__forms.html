@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<!-- Netlify reads this file when it builds the site to register the "contacto" form.
+     It isn't a page people visit: the real form is src/components/ContactForm.tsx.
+     If you add or rename a field there, do the same here. -->
+<html lang="es">
+  <body>
+    <form name="contacto" data-netlify="true" netlify-honeypot="bot-field" hidden>
+      <input type="hidden" name="form-name" value="contacto" />
+      <input name="bot-field" />
+      <input name="nombre" />
+      <input name="email" type="email" />
+      <select name="motivo">
+        <option>Shows y contrataciones</option>
+        <option>Prensa</option>
+        <option>Tienda</option>
+        <option>Otro</option>
+      </select>
+      <textarea name="mensaje"></textarea>
+    </form>
+  </body>
+</html>

@@ -1,4 +1,4 @@
-// Todo el contenido editable del sitio está acá: temas, videos, lanzamientos, fechas, integrantes, productos y links.
+// Todo el contenido editable del sitio está acá: temas, Live Session, lanzamientos, fechas, integrantes, productos y links.
 
 const SPOTIFY_TRACK = 'https://open.spotify.com/track/';
 
@@ -7,7 +7,7 @@ export const links = {
   spotify: 'https://open.spotify.com/artist/2vtY6RM8G4akW8owAYZepV',
   instagram: 'https://instagram.com', // TODO: perfil real
   youtube: 'https://youtube.com', // TODO: canal real
-  pressMail: '', // TODO: mail de prensa y contrataciones
+  email: '', // TODO: mail de la banda (se muestra en Banda y en el pie)
 };
 
 export const album = {
@@ -60,12 +60,23 @@ export const releases = [
   { title: 'Monedas', meta: '2023 · Single', image: '/img/monedas.jpg', alt: 'Tapa del single Monedas', url: 'https://open.spotify.com/album/7jHwaYEmy8nPD9fdyxzMpv' },
 ];
 
-export const videos = [
-  { title: 'Encuentro violento', image: '/img/cover-singer.jpg', url: 'https://youtu.be/Y4KayGOwWxM' },
-  { title: 'Luna de nylon', image: '/img/cover-flare.jpg', url: 'https://youtu.be/6i5hO0kuThU' },
-  { title: 'Colmillos', image: '/img/cover-crowd.jpg', url: 'https://youtu.be/Uezbd9i8dKs' },
-  { title: 'Live Session', image: '/img/live.jpg', url: 'https://www.youtube.com/watch?v=u-40EVp8Zt0&list=OLAK5uy_md79a1q7xmRDqjINBFZaKkkouYOopaJlI' },
-];
+const LIVE_PLAYLIST = 'OLAK5uy_md79a1q7xmRDqjINBFZaKkkouYOopaJlI';
+const liveVideo = (id: string) => `https://www.youtube.com/watch?v=${id}&list=${LIVE_PLAYLIST}`;
+
+// Sección Live Session: un link a YouTube por tema, en el orden de la playlist.
+export const liveSession = {
+  title: 'Live Session',
+  meta: 'EP en vivo · 2023 · 4 temas',
+  cover: '/img/live.jpg',
+  playlist: `https://www.youtube.com/playlist?list=${LIVE_PLAYLIST}`,
+  spotify: 'https://open.spotify.com/album/6wfmDJ1Nvhv7HzsIECQZiB',
+  videos: [
+    { n: '01', title: 'Encuentro violento', url: liveVideo('u-40EVp8Zt0') },
+    { n: '02', title: 'Luna de nylon', url: liveVideo('VxwkRTxYC3Y') },
+    { n: '03', title: 'No puedo resistir', url: liveVideo('PJt6B-oJRQU') },
+    { n: '04', title: '600 la sesión', url: liveVideo('tFxUQu60OZE') },
+  ],
+};
 
 export type Show = { date: string; city: string; venue: string; tickets?: string };
 
