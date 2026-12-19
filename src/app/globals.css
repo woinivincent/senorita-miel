@@ -333,19 +333,24 @@ img { display: block; max-width: 100%; }
   .flip { transform-origin: 50% 100%; animation: flip linear both; animation-timeline: view(); animation-range: entry 5% cover 30%; }
 }
 
-/* Intro: the album title slams in and burns out (only when the stack is on) */
-.fx-intro { display: none; }
-.stack-on .fx-intro {
+/* Intro: the album title slams in and burns out. Pure CSS, in the server HTML, so it covers the page
+   from the very first frame (before the scripts load); it ends hidden and lets clicks through. */
+.fx-intro {
   display: flex; position: fixed; inset: 0; z-index: 60; background: var(--black);
   flex-direction: column; align-items: center; justify-content: center; gap: 4px; pointer-events: none; text-align: center;
   animation: shake 0.24s 0.53s, shake 0.24s 1.05s, shake 0.29s 1.6s, burn 0.95s 2.15s ease-in forwards;
 }
-.fx-intro .w { font-weight: 300; font-size: clamp(34px, 5.4vw, 84px); letter-spacing: 0.05em; line-height: 1.05; }
+.fx-intro .w { font-weight: 300; font-size: clamp(34px, 5.4vw, 84px); letter-spacing: 0.05em; line-height: 1.05; opacity: 0; animation: slam 0.43s cubic-bezier(0.2, 0.9, 0.3, 1.15) both; }
 .fx-intro .last { font-weight: 600; font-size: clamp(44px, 7.4vw, 118px); letter-spacing: 0.03em; }
-.stack-on .fx-intro .w { opacity: 0; animation: slam 0.43s cubic-bezier(0.2, 0.9, 0.3, 1.15) both; }
-.stack-on .fx-intro .w1 { animation-delay: 0.3s; }
-.stack-on .fx-intro .w2 { animation-delay: 0.82s; }
-.stack-on .fx-intro .w3 { animation-delay: 1.38s; }
+.fx-intro .w1 { animation-delay: 0.3s; }
+.fx-intro .w2 { animation-delay: 0.82s; }
+.fx-intro .w3 { animation-delay: 1.38s; }
+/* The cover's own entrance starts as the intro burns away, instead of playing hidden behind it */
+#inicio .intro { animation-delay: 2.2s; }
+#inicio .intro2 { animation-delay: 2.75s; }
+.seen-intro .fx-intro { display: none; }
+.seen-intro #inicio .intro { animation-delay: 0s; }
+.seen-intro #inicio .intro2 { animation-delay: 0.6s; }
 @keyframes belt { to { transform: translateX(-50%); } }
 @keyframes slam { 0% { opacity: 0; transform: scale(3.4); filter: blur(16px); } 55% { opacity: 1; transform: scale(0.96); filter: blur(0); } 100% { opacity: 1; transform: scale(1); } }
 @keyframes shake { 25% { transform: translate(-7px, 4px); } 50% { transform: translate(6px, -5px); } 75% { transform: translate(-3px, 2px); } }
@@ -397,7 +402,7 @@ img { display: block; max-width: 100%; }
 
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
-  .stack-on .fx-intro { display: none; }
+  .fx-intro { display: none; }
   .rv, .intro, .intro2, .flip, .stack-on .push, .stack-on .stk { animation: none; }
   .btn, .row, .prod, .seri img { transition: none !important; animation: none !important; }
   .prod:hover, .prod:focus-visible, .prod:focus-within { transform: none; }

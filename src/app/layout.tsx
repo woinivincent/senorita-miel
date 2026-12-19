@@ -6,6 +6,8 @@ import BackToTop from '@/components/BackToTop';
 import { getContent } from '@/lib/content-store';
 import './globals.css';
 
+const INTRO_ONCE = `try{var k='sm-intro';if(sessionStorage.getItem(k))document.documentElement.classList.add('seen-intro');else if(location.pathname==='/')sessionStorage.setItem(k,'1')}catch(e){}`;
+
 export const metadata: Metadata = {
   metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL || 'http://localhost:3000'),
   title: 'Señorita Miel',
@@ -23,8 +25,11 @@ export const metadata: Metadata = {
 export default async function RootLayout({ children }: { children: ReactNode }) {
   const { store } = await getContent();
   return (
-    <html lang="es">
+    <html lang="es" suppressHydrationWarning>
       <head>
+        {/* The intro plays only the first time per visit: coming back to the home (from the store, a reload…)
+            skips it. Runs before the first paint, so the intro never flashes. */}
+        <script dangerouslySetInnerHTML={{ __html: INTRO_ONCE }} />
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="" />
         {/* eslint-disable-next-line @next/next/no-page-custom-font */}

@@ -179,7 +179,6 @@ export default function MusicSection({ title, meta, listen }: { title: string; m
           <p className="rv" style={{ margin: '16px 0 0', color: 'var(--grey)', fontSize: 15, letterSpacing: '0.06em' }}>{meta}</p>
           <div className="btn-row rv" style={{ marginTop: 28, gap: 14 }}>
             <a className="btn" href={listen}>Escuchar</a>
-            <a className="btn" href="/tienda">Merch</a>
           </div>
 
           <ol className="tracklist">
