@@ -58,8 +58,6 @@ export default async function Home() {
         <SmokeCanvas ids={['tienda']} />
 
         <section id="inicio" className="panel stk">
-          {/* On a tall phone screen the photo is shown whole, over a blurred copy that fills the rest */}
-          <img className="bg-fill" src={c.hero.image} alt="" aria-hidden="true" />
           <img className="bg" src={c.hero.image} alt={c.hero.alt} style={{ objectPosition: 'center 35%' }} />
           <div className="shade" style={{ background: 'rgba(11,10,9,0.45)' }} />
           <BurnCanvas sun />
