@@ -171,7 +171,7 @@ export default function MusicSection() {
         </div>
 
         <div className="info">
-          <p className="label rv" style={{ margin: '0 0 16px', color: 'var(--ochre)' }}>Ya disponible</p>
+          <p className="label rv" style={{ margin: '0 0 16px', color: 'var(--red)' }}>Ya disponible</p>
           <h2 className="flip" style={{ margin: 0, fontWeight: 300, fontSize: 'clamp(32px, 3.4vw, 50px)', lineHeight: 1.1, letterSpacing: '0.04em', textTransform: 'uppercase' }}>
             {album.title}
           </h2>

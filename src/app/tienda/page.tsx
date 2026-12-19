@@ -37,7 +37,7 @@ export default function Tienda({ searchParams }: { searchParams: { pago?: string
         <h1>Merch</h1>
         <p className="lead">Todo lo que comprás acá va directo a la banda. Envíos a todo el país y retiro en Luján.</p>
         {notice && (
-          <p role="status" style={{ marginTop: 24, padding: '14px 18px', border: '1px solid var(--ochre)' }}>
+          <p role="status" style={{ marginTop: 24, padding: '14px 18px', border: '1px solid var(--red)' }}>
             {notice}
             {paid && WHATSAPP && (
               <>

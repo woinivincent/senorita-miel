@@ -2,7 +2,7 @@
 import type { CSSProperties, ReactNode } from 'react';
 
 // Card with the "misregistered screen print" hover: the photo turns to high-contrast
-// black and white and a ragged ochre copy shifts and shakes over it, while the card grows.
+// black and white and a ragged red copy shifts and shakes over it, while the card grows.
 // Without an image it shows a labelled placeholder, or `media` (a 3D shirt) if given.
 export default function SeriCard({
   href,
@@ -47,7 +47,7 @@ export default function SeriCard({
   );
 }
 
-// The ragged edge of the ochre layer. Rendered once per page.
+// The ragged edge of the red layer. Rendered once per page.
 export function SeriFilter() {
   return (
     <svg width="0" height="0" aria-hidden="true" style={{ position: 'absolute' }}>

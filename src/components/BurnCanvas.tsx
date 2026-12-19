@@ -5,7 +5,7 @@ import * as THREE from 'three';
 import { createScene, fullscreenVertex, noiseGlsl } from '@/lib/scene';
 
 // The cursor burns the photo like the overexposed sun on the album cover:
-// white core, ochre, brown film-burn edge, spreading in ragged tongues and fading slowly.
+// hot orange core, red, dark film-burn edge, spreading in ragged tongues and fading slowly.
 // `sun` adds the fixed glow in the top-right corner (only on the cover).
 export default function BurnCanvas({ sun = false }: { sun?: boolean }) {
   const ref = useRef<HTMLCanvasElement>(null);
@@ -54,8 +54,8 @@ export default function BurnCanvas({ sun = false }: { sun?: boolean }) {
           float core = smoothstep(0.75, 1.15, heat);
           float mid = smoothstep(0.32, 0.8, heat);
           float ring = smoothstep(0.12, 0.26, heat) - smoothstep(0.26, 0.5, heat);
-          vec3 col = mix(vec3(0.26, 0.12, 0.03), vec3(0.95, 0.72, 0.22), mid);
-          col = mix(col, vec3(1.0, 0.97, 0.86), core);
+          vec3 col = mix(vec3(0.24, 0.04, 0.02), vec3(0.85, 0.17, 0.07), mid);
+          col = mix(col, vec3(1.0, 0.62, 0.38), core);
           float a = max(ring * 0.6, mid * 0.85);
           float g = h(floor(vUv * uRes / 1.5) + floor(uTime * 24.0)) - 0.5;
           vec3 outc = a > 0.02 ? col : vec3(0.5 + g);

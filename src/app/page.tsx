@@ -40,12 +40,11 @@ export default function Home() {
         <SmokeCanvas ids={['tienda']} />
 
         <section id="inicio" className="panel stk">
-          <img className="bg" src="/img/band-sepia.jpg" alt="Las cinco integrantes de Señorita Miel frente a una pared de ladrillos, foto con lente ojo de pez" style={{ objectPosition: 'center 40%' }} />
+          <img className="bg" src="/img/portada-banda.jpg" alt="Las cinco integrantes de Señorita Miel muy cerca de la cámara, foto con lente ojo de pez" style={{ objectPosition: 'center 35%' }} />
           <div className="shade" style={{ background: 'rgba(11,10,9,0.45)' }} />
           <BurnCanvas sun />
           <div className="center">
             <img className="hero-logo intro" src="/img/logo.svg" alt="Señorita Miel" />
-            <p className="label" style={{ margin: '0 0 22px' }}>Nuevo disco</p>
             <div className="push">
               <h1 className="h-display intro" style={{ maxWidth: 1180 }}>{album.title}</h1>
             </div>
@@ -106,7 +105,7 @@ export default function Home() {
               <SeriCard href={liveSession.playlist} image={liveSession.cover} alt="Tapa de Live Session con el nombre de Señorita Miel dibujado a mano" ratio="1 / 1" />
             </div>
             <div className="info">
-              <p className="label rv" style={{ margin: '0 0 16px', color: 'var(--ochre)' }}>En vivo</p>
+              <p className="label rv" style={{ margin: '0 0 16px', color: 'var(--red)' }}>En vivo</p>
               <p className="rv" style={{ margin: 0, color: 'var(--grey)', fontSize: 15, letterSpacing: '0.06em' }}>{liveSession.meta}</p>
               <div className="btn-row rv" style={{ marginTop: 28, gap: 14 }}>
                 <a className="btn" href={liveSession.playlist}>Ver la sesión completa</a>
