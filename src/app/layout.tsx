@@ -11,7 +11,7 @@ import './globals.css';
 // intro starts over). This removes blank text in <head> before React starts.
 const CLEAN_HEAD = `try{for(var n=document.head.firstChild;n;){var x=n.nextSibling;if(n.nodeType===3&&!n.nodeValue.trim())n.parentNode.removeChild(n);n=x}}catch(e){}`;
 
-const INTRO_ONCE = `try{var k='sm-intro',now=Date.now(),r=document.referrer,inside=false,last=0;try{inside=!!r&&new URL(r).host===location.host}catch(e){}try{last=+localStorage.getItem(k)||0}catch(e){}var seen=inside||now-last<6*3600*1000;try{seen=seen||!!sessionStorage.getItem(k);sessionStorage.setItem(k,'1')}catch(e){}window.__smIntroSeen=seen;if(seen)document.documentElement.classList.add('seen-intro');try{localStorage.setItem(k,String(now))}catch(e){}}catch(e){}`;
+const INTRO_ONCE = `try{var k='sm-intro',r=document.referrer,seen=false;try{seen=!!r&&new URL(r).host===location.host}catch(e){}try{seen=seen||!!sessionStorage.getItem(k);sessionStorage.setItem(k,'1')}catch(e){}window.__smIntroSeen=seen;if(seen)document.documentElement.classList.add('seen-intro')}catch(e){}`;
 
 export const metadata: Metadata = {
   metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL || 'http://localhost:3000'),
@@ -32,10 +32,8 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
   return (
     <html lang="es" suppressHydrationWarning>
       <head>
-        {/* The intro plays only when the home is the first page opened in a visit. It's skipped when arriving
-            from another page of the site (the store, the logo, a reload…) or if the site was opened in the last
-            6 hours on this device (Safari and in-app browsers sometimes lose the per-tab memory between pages).
-            Runs before the first paint, so it never flashes. */}
+        {/* The intro plays when a visit starts on the home (from a search, a link, typing the address).
+            Moving around inside the site (the store, the logo, a reload) skips it. Runs before the first paint. */}
         <script dangerouslySetInnerHTML={{ __html: CLEAN_HEAD + INTRO_ONCE }} />
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="" />
