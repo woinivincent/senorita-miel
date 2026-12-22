@@ -1,12 +1,18 @@
 'use client';
 
-import { useEffect, useState, type ReactNode } from 'react';
+import { useEffect, useLayoutEffect, useState, type ReactNode } from 'react';
 
 // Turns on the stacked 3D panels, the intro and the smoke once the page is mounted
 // (server HTML stays a plain, readable page).
 export default function StackRoot({ children }: { children: ReactNode }) {
   const [on, setOn] = useState(false);
   useEffect(() => { setOn(true); }, []);
+
+  // If React ever has to redraw the page, it drops the "intro already seen" mark that the head script
+  // put on <html>: put it back before the first paint.
+  useLayoutEffect(() => {
+    if ((window as { __smIntroSeen?: boolean }).__smIntroSeen) document.documentElement.classList.add('seen-intro');
+  }, []);
 
   // The small logo in the bar appears only once the store has fully covered the cover.
   useEffect(() => {
