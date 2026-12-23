@@ -24,6 +24,8 @@ type Cut = {
   color: string; // fabric colour
   rib?: boolean;
   depth: number; // how much the front bulges
+  pit: V2; // right armpit, where the drape folds start
+  sleeved?: boolean;
 };
 
 // Outlines traced from videos of the real shirts being worn. Units: the shirts are about 2.7 tall.
@@ -33,30 +35,34 @@ const CUTS: Record<TeeCut, Cut> = {
     neck: { side: [0.33, 1.36], front: 1.1, back: 1.3 },
     right: [
       { to: [0.95, 1.17], c: [0.66, 1.31] },
-      { to: [1.4, 0.66], c: [1.22, 0.98] },
-      { to: [1.1, 0.4], open: true },
-      { to: [0.9, 0.58], c: [0.98, 0.47] },
+      { to: [1.58, 0.5], c: [1.3, 0.92] },
+      { to: [1.16, 0.16], open: true },
+      { to: [0.9, 0.5], c: [1.0, 0.3] },
       { to: [0.95, -1.3], c: [0.88, -0.3] },
       { to: [0, -1.33], c: [0.5, -1.33], open: true },
     ],
     print: { y: 0.4, w: 1.36 },
     color: '#151413',
-    depth: 0.54,
+    depth: 0.25,
+    pit: [0.9, 0.5],
+    sleeved: true,
   },
   // Boxy oversized tee: very wide and cropped at the hip, dropped shoulders, wide sleeves.
   boxy: {
     neck: { side: [0.34, 1.33], front: 1.1, back: 1.27 },
     right: [
       { to: [1.12, 1.12], c: [0.74, 1.28] },
-      { to: [1.46, 0.44], c: [1.36, 0.86] },
-      { to: [1.12, 0.2], open: true },
-      { to: [1.07, 0.42], c: [1.08, 0.3] },
+      { to: [1.68, 0.2], c: [1.5, 0.8] },
+      { to: [1.2, -0.14], open: true },
+      { to: [1.08, 0.3], c: [1.1, 0.04] },
       { to: [1.1, -0.72], c: [1.1, -0.2] },
       { to: [0, -0.74], c: [0.55, -0.74], open: true },
     ],
     print: { y: 0.42, w: 1.36 },
     color: '#141312',
-    depth: 0.56,
+    depth: 0.26,
+    pit: [1.08, 0.3],
+    sleeved: true,
   },
   // Fitted tank, washed black with a green cast: crew neck, wide straps, deep armholes, shaped waist.
   musculosa: {
@@ -70,7 +76,8 @@ const CUTS: Record<TeeCut, Cut> = {
     print: { y: 0.42, w: 1.26 },
     color: '#262b28',
     rib: true,
-    depth: 0.47,
+    depth: 0.22,
+    pit: [0.86, 0.6],
   },
   // Oversized sleeveless tee (cut-off sleeves): square shoulders, straight wide body, very deep armholes.
   'sin-mangas': {
@@ -84,7 +91,8 @@ const CUTS: Record<TeeCut, Cut> = {
     ],
     print: { y: 0.38, w: 1.36 },
     color: '#141312',
-    depth: 0.54,
+    depth: 0.25,
+    pit: [1.0, 0.22],
   },
 };
 
@@ -162,9 +170,32 @@ function nearest(poly: Poly, x: number, y: number, closedOnly: boolean): { d: nu
 
 // ---- Panels ----------------------------------------------------------------------------------------
 
-const X0 = -1.62, X1 = 1.62, Y0 = -1.42, Y1 = 1.44;
-const NX = 190, NY = 170;
-const ROUND = 0.66; // how far in from a seam the panel reaches its full depth
+const X0 = -1.76, X1 = 1.76, Y0 = -1.42, Y1 = 1.44;
+const NX = 210, NY = 190;
+
+// Folds of the cloth, as a height added to a panel: drape lines fanning out from the armpits,
+// ripples above the hem and along the sleeves, and a slow unevenness so it isn't a perfect shape.
+function folds(cut: Cut, x: number, y: number, front: boolean) {
+  const hemY = cut.right[cut.right.length - 1].to[1];
+  const [px, py] = cut.pit;
+  const k = front ? 1 : 0.6;
+  let z = 0.025 * Math.sin(x * 2.1 + 0.4) * Math.sin(y * 1.7 + 1.1);
+  for (const s of [1, -1]) {
+    const dx = (x - s * px) * -s; // positive towards the middle
+    const dy = y - py;
+    const r = Math.hypot(dx, dy);
+    if (dx > -0.05) {
+      const a = Math.atan2(-dy, dx + 0.15); // fan from the armpit down and inwards
+      z += 0.06 * k * Math.exp(-r / 0.55) * Math.min(1, r / 0.12) * Math.sin(a * 7 + s * 0.8);
+    } else if (cut.sleeved) {
+      // Along the sleeve: soft rings.
+      z += 0.02 * k * Math.sin(Math.hypot(x - s * px, y - py - 0.3) * 16);
+    }
+  }
+  z += 0.035 * k * Math.exp(-(y - hemY) / 0.25) * Math.sin(x * 5.3 + 1.3);
+  return z;
+}
+const ROUND = 0.38; // how far in from a seam the panel reaches its full depth
 
 // One panel (front: +z, back: -z) as a grid clipped to the outline; points just outside are moved
 // onto the outline so the edge is smooth. Depth comes from the distance to the closed seams, which the
@@ -194,10 +225,10 @@ function panel(cut: Cut, front: boolean) {
       }
       const d = nearest(seams, x, y, true).d;
       const t = Math.min(1, d / ROUND);
-      // Rounded towards the seams, and a hair past them, so front and back overlap there and no gap shows.
-      let z = D * Math.sqrt(1 - (1 - t) * (1 - t)) - 0.02 * (1 - t);
-      // Soft wrinkles, stronger away from the seams.
-      z += 0.012 * t * (Math.sin(x * 7.3 + y * 3.1) * Math.sin(y * 5.7 - x * 1.3) + 0.5 * Math.sin(x * 13 - y * 9));
+      // Flat in the middle, easing down to the seams (and a hair past them, so front and back overlap
+      // there and no gap shows). A gentle curve, not a round one, so it reads as cloth and not a tube.
+      let z = D * (1 - (1 - t) * (1 - t)) - 0.02 * (1 - t);
+      z += t * folds(cut, x, y, front);
       idx[k] = pos.length / 3;
       pos.push(x, y, front ? z : -z);
       uv.push((x - X0) / (X1 - X0), (y - Y0) / (Y1 - Y0));
@@ -392,9 +423,10 @@ async function stageFor(cut: TeeCut): Promise<Stage | null> {
   const { group, size } = buildTee(cut, print);
   scene.add(group);
   // Studio light, like a product photo: a big soft key from the front, a fill, and rims from behind.
-  scene.add(new THREE.HemisphereLight('#ffffff', '#3a3530', 1.6));
-  const key = new THREE.DirectionalLight('#ffffff', 3.2);
-  key.position.set(-2, 3, 5);
+  scene.add(new THREE.HemisphereLight('#ffffff', '#3a3530', 1.2));
+  // The key comes from high on one side, so the folds catch light and cast soft shade.
+  const key = new THREE.DirectionalLight('#ffffff', 3.6);
+  key.position.set(-4, 4, 3.2);
   const fill = new THREE.DirectionalLight('#fff6ea', 1.4);
   fill.position.set(4, 0.5, 3);
   const rimL = new THREE.DirectionalLight('#ffffff', 2.4);

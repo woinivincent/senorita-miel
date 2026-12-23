@@ -4,11 +4,12 @@ import { useEffect, useRef, useState } from 'react';
 import { prefersReducedMotion } from '@/lib/scene';
 import { drawTee, drawTeeNow, PRINT_SRC, type TeeCut } from '@/lib/tee';
 
-const TURN_SECONDS = 2.6; // one full turn while hovered
+const SWAY = 0.5; // how far it turns each way (radians)
+const SWAY_SECONDS = 3.2; // one sway, there and back
 
 // A 3D shirt in a product card. It faces front; while the pointer is over the card (or a link in it
-// has keyboard focus) it keeps turning, and when the pointer leaves it eases back to the front.
-// On touch screens, which have no hover, it turns slowly on its own while it's on screen.
+// has keyboard focus) it sways gently from side to side, and when the pointer leaves it settles back.
+// On touch screens, which have no hover, it sways on its own while it's on screen.
 // With "reduce motion" it stays still. Without WebGL it shows the print on a dark background.
 export default function TeeView({ cut, label }: { cut: TeeCut; label: string }) {
   const ref = useRef<HTMLCanvasElement>(null);
@@ -21,7 +22,6 @@ export default function TeeView({ cut, label }: { cut: TeeCut; label: string }) 
     let alive = true;
     let ready = false;
     let angle = 0;
-    let speed = 0;
     let hover = false;
     let visible = false;
     let raf = 0;
@@ -35,37 +35,27 @@ export default function TeeView({ cut, label }: { cut: TeeCut; label: string }) 
       if (w && h && (canvas.width !== w || canvas.height !== h)) { canvas.width = w; canvas.height = h; }
     };
 
+    // It sways from side to side (never far enough to show its edge), like turning a hanger.
+    let amp = 0;
     const frame = (now: number) => {
       raf = 0;
       if (!alive || !ready) return;
       const dt = last ? Math.min(0.05, (now - last) / 1000) : 0;
       last = now;
       const still = prefersReducedMotion();
-      const TAU = Math.PI * 2;
-      const goal = still || !visible ? 0 : hover ? TAU / TURN_SECONDS : touch ? (TAU / TURN_SECONDS) * 0.22 : 0;
-      let facing = false;
-      if (still) {
-        angle = 0;
-        facing = true;
-      } else if (goal > 0) {
-        speed += (goal - speed) * Math.min(1, dt * 3);
-        angle += speed * dt;
+      const goal = still || !visible ? 0 : hover ? SWAY : touch ? SWAY * 0.7 : 0;
+      amp += (goal - amp) * Math.min(1, dt * 2.5);
+      if (goal > 0 || amp > 0.002) {
+        angle += dt * ((Math.PI * 2) / SWAY_SECONDS);
+        fit();
+        drawTeeNow(cut, amp * Math.sin(angle), canvas);
+        raf = requestAnimationFrame(frame);
       } else {
-        // Ease forward to the next time it faces front.
-        const target = Math.ceil(angle / TAU - 1e-9) * TAU;
-        const d = target - angle;
-        if (d < 0.003) {
-          angle = target;
-          speed = 0;
-          facing = true;
-        } else {
-          angle += Math.min(d, Math.max(d * Math.min(1, dt * 3.5), speed * dt * 0.6, 0.002));
-          speed *= 0.92;
-        }
+        amp = 0;
+        angle = 0;
+        fit();
+        drawTeeNow(cut, 0, canvas);
       }
-      fit();
-      drawTeeNow(cut, angle, canvas);
-      if (!facing) raf = requestAnimationFrame(frame);
     };
     const kick = () => { if (!raf && ready) { last = 0; raf = requestAnimationFrame(frame); } };
 
