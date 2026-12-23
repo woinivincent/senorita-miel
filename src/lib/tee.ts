@@ -80,37 +80,43 @@ type Cut = {
   hole?: Hole;
   print: { y: number; w: number };
   rib?: boolean;
+  color: string; // fabric colour
 };
 
+// Shapes taken from videos of the real shirts being worn.
 const CUTS: Record<TeeCut, Cut> = {
-  // Classic loose tee, hip length, sleeves to the upper arm.
+  // Classic regular tee: loose, long (to the top of the thigh), sleeves halfway to the elbow.
   clasica: {
-    neckFront: 0.22, hem: -1.18, ease: 0.025, width: 0.9, front: 0.52, back: 0.4,
-    sleeve: { y: 0.93, angle: 0.62, length: 0.62, root: 0.36, end: 0.29 },
-    print: { y: 0.42, w: 1.22 },
+    neckFront: 0.2, hem: -1.3, ease: 0.03, width: 0.92, front: 0.52, back: 0.41, shoulder: 0.03,
+    sleeve: { y: 0.9, angle: 0.5, length: 0.78, root: 0.37, end: 0.31 },
+    print: { y: 0.36, w: 1.2 },
+    color: '#151413',
   },
-  // Boxy cropped tee: wide and short, dropped shoulders and wide sleeves.
+  // Boxy oversized tee: very wide and cropped at the hip, dropped shoulders, wide sleeves to the elbow.
   boxy: {
-    neckFront: 0.15, hem: -0.5, ease: 0.03, width: 1.0, front: 0.56, back: 0.44, shoulder: 0.07,
-    sleeve: { y: 0.86, angle: 0.9, length: 0.66, root: 0.42, end: 0.38 },
-    print: { y: 0.44, w: 1.26 },
+    neckFront: 0.16, hem: -0.68, ease: 0.04, width: 1.14, front: 0.58, back: 0.46, shoulder: 0.14,
+    sleeve: { y: 0.76, angle: 0.6, length: 0.78, root: 0.48, end: 0.45 },
+    print: { y: 0.42, w: 1.2 },
+    color: '#141312',
   },
-  // Fitted ribbed tank with a high crew neck.
+  // Fitted tank, washed black with a green cast, crew neck and deep armholes.
   musculosa: {
-    neckFront: 0.13, hem: -1.02, ease: 0.016, width: 0, front: 0, back: 0,
-    hole: { y: 0.95, h: 0.35, w: 0.62 },
-    print: { y: 0.42, w: 1.0 },
+    neckFront: 0.17, hem: -1.05, ease: 0.016, width: 0, front: 0, back: 0,
+    hole: { y: 0.9, h: 0.42, w: 0.6 },
+    print: { y: 0.42, w: 1.18 },
     rib: true,
+    color: '#262b28',
   },
-  // Sleeveless boxy tee (cut-off sleeves), long.
+  // Oversized sleeveless tee (cut-off sleeves): square shoulders, straight wide body, very deep armholes.
   'sin-mangas': {
-    neckFront: 0.18, hem: -1.25, ease: 0.025, width: 0.92, front: 0.52, back: 0.41,
-    hole: { y: 0.86, h: 0.27, w: 0.5 },
-    print: { y: 0.42, w: 1.22 },
+    neckFront: 0.19, hem: -1.34, ease: 0.03, width: 1.02, front: 0.53, back: 0.42, shoulder: 0.04,
+    hole: { y: 0.6, h: 0.52, w: 0.36 },
+    print: { y: 0.38, w: 1.22 },
+    color: '#141312',
   },
 };
 
-const NECK_BACK = 1.4;
+const NECK_BACK = 1.34; // a crew neck sitting at the base of the neck
 const neckline = (cut: Cut, theta: number) => NECK_BACK - cut.neckFront * Math.pow((1 + Math.cos(theta)) / 2, 2.2);
 const ARMPIT = 0.78;
 const smooth = (e0: number, e1: number, x: number) => { const t = Math.max(0, Math.min(1, (x - e0) / (e1 - e0))); return t * t * (3 - 2 * t); };
@@ -204,13 +210,13 @@ function shirt(cutName: TeeCut, print: THREE.Texture | null) {
   const g = new THREE.Group();
   const normalMap = knitNormal(!!cut.rib);
   const outside = new THREE.MeshStandardMaterial({
-    color: '#1b1a18', roughness: 0.93,
+    color: cut.color, roughness: 0.93,
     normalMap, normalScale: new THREE.Vector2(0.4, 0.4),
   });
   // The inside of the shirt, seen through the neck and armholes: darker, as it gets less light.
   const inside = new THREE.MeshStandardMaterial({ color: '#0a0908', roughness: 1, side: THREE.BackSide });
   const cloth = (geo: THREE.BufferGeometry) => { const m = new THREE.Group(); m.add(new THREE.Mesh(geo, outside), new THREE.Mesh(geo, inside)); return m; };
-  const trim = new THREE.MeshStandardMaterial({ color: '#181715', roughness: 0.88 });
+  const trim = new THREE.MeshStandardMaterial({ color: new THREE.Color(cut.color).multiplyScalar(0.92), roughness: 0.88 });
 
   // Body: rows from the neckline down to the hem, columns round the body.
   const NU = 200;
@@ -255,7 +261,7 @@ function shirt(cutName: TeeCut, print: THREE.Texture | null) {
     neckPts.push(out(shirtPoint(cut, th, neckline(cut, th)), 0.012));
     hemPts.push(out(shirtPoint(cut, th, cut.hem), 0.004));
   }
-  g.add(tube(neckPts, cut.rib ? 0.028 : 0.034, true, trim), tube(hemPts, 0.014, true, trim));
+  g.add(tube(neckPts, cut.rib ? 0.022 : 0.026, true, trim), tube(hemPts, 0.014, true, trim));
 
   if (hole) {
     // Binding round each armhole.
@@ -342,7 +348,7 @@ function buildTee(cut: TeeCut, print: THREE.Texture | null) {
   // The same frame for every cut, so a cropped shirt looks shorter than a long one.
   const top = NECK_BACK + 0.26;
   const bottom = -1.46;
-  const size = new THREE.Vector3(2.5, top - bottom, 1);
+  const size = new THREE.Vector3(3.0, top - bottom, 1);
   group.position.y = -(top + bottom) / 2;
   const holder = new THREE.Group();
   holder.add(group);
@@ -397,7 +403,7 @@ async function stageFor(cut: TeeCut): Promise<Stage | null> {
   const scene = new THREE.Scene();
   const { group, size } = buildTee(cut, print);
   scene.add(group);
-  scene.add(new THREE.HemisphereLight('#f3eee2', '#1a1712', 0.9));
+  scene.add(new THREE.HemisphereLight('#f3eee2', '#1a1712', 1.15));
   const key = new THREE.DirectionalLight('#fff4e0', 2.4);
   key.position.set(2.5, 3, 5);
   scene.add(key);
