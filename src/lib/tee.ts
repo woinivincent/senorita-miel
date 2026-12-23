@@ -1,174 +1,228 @@
 import * as THREE from 'three';
 
-// 3D T-shirts for the store, built in code (no model files), shown as if on an invisible mannequin.
-// The body shape is a stack of rounded cross-sections (neck, shoulders, chest, waist, hips); the
-// shirt is a layer of fabric round it that follows the shoulders and chest and, for the loose cuts,
-// falls straight from the armpits. The body itself is never drawn. Sleeves are tubes from the shoulders; sleeveless cuts
-// have armholes. The print sits on the chest.
+// 3D T-shirts for the store, built in code (no model files), in the style of "ghost mannequin"
+// product photos: the shirt looks worn by an invisible body.
+// Each cut is drawn as its real outline seen from the front (neck, shoulders, sleeves, armholes,
+// hem). The front and back panels are that outline "inflated": flat in the middle and rounded
+// towards the seams, where they meet. Where the shirt is open (neckline, sleeve ends, hem) the
+// panels don't meet, so you see the dark inside, as in a photo. The print sits on the front panel.
 // One WebGL renderer draws every shirt on the page into its own 2D canvas (see TeeView), so many
 // cards don't each open a WebGL context.
 
 export type TeeCut = 'clasica' | 'boxy' | 'musculosa' | 'sin-mangas';
 
 const TAU = Math.PI * 2;
-const SIDE = Math.PI / 2;
 
-// ---- Body shape (not drawn) ---------------------------------------------------------------------------
-
-// Height (y), half width (a), depth to the front (f) and to the back (b). y goes up, units ≈ metres × 4.
-const BODY: [number, number, number, number][] = [
-  [1.62, 0.2, 0.19, 0.19],
-  [1.4, 0.22, 0.21, 0.21],
-  [1.33, 0.42, 0.27, 0.27],
-  [1.24, 0.74, 0.31, 0.29],
-  [1.14, 0.9, 0.34, 0.3],
-  [1.02, 0.92, 0.39, 0.31],
-  [0.8, 0.86, 0.45, 0.33],
-  [0.55, 0.83, 0.47, 0.33],
-  [0.25, 0.76, 0.4, 0.31],
-  [0.0, 0.68, 0.34, 0.29],
-  [-0.4, 0.74, 0.36, 0.32],
-  [-0.8, 0.83, 0.4, 0.37],
-  [-1.15, 0.84, 0.4, 0.38],
-  [-1.3, 0.8, 0.36, 0.34],
-];
-const TOP = BODY[0][0];
-const BOTTOM = BODY[BODY.length - 1][0];
-
-function body(y: number) {
-  // Catmull-Rom through the table (by index), so the outline is smooth.
-  const n = BODY.length;
-  let i = 0;
-  while (i < n - 2 && y < BODY[i + 1][0]) i++;
-  const y0 = BODY[i][0];
-  const y1 = BODY[i + 1][0];
-  const t = Math.max(0, Math.min(1, (y0 - y) / (y0 - y1)));
-  const p0 = BODY[Math.max(0, i - 1)];
-  const p1 = BODY[i];
-  const p2 = BODY[i + 1];
-  const p3 = BODY[Math.min(n - 1, i + 2)];
-  const cr = (k: number) => {
-    const a = p0[k], b = p1[k], c = p2[k], d = p3[k];
-    return 0.5 * (2 * b + (-a + c) * t + (2 * a - 5 * b + 4 * c - d) * t * t + (-a + 3 * b - 3 * c + d) * t * t * t);
-  };
-  return { a: cr(1), f: cr(2), b: cr(3) };
-}
-
-// A rounded-rectangle-ish cross-section (superellipse): θ = 0 is the front, θ = π/2 the right side.
-const EXP = 2 / 2.6;
-function ring(theta: number, a: number, f: number, b: number) {
-  const s = Math.sin(theta);
-  const c = Math.cos(theta);
-  const x = a * Math.sign(s) * Math.pow(Math.abs(s), EXP);
-  const z = (c >= 0 ? f : b) * Math.sign(c) * Math.pow(Math.abs(c), EXP);
-  return [x, z];
-}
-
-// ---- Cuts --------------------------------------------------------------------------------------
-
-type Hole = { y: number; h: number; w: number }; // armhole: centre height, half height, half width (radians round the body)
-type Sleeve = { y: number; angle: number; length: number; root: number; end: number };
+type V2 = [number, number];
+// One step of the right half of the outline, from the side of the neck down to the hem centre:
+// a straight line, or a curve bent towards `c`. `open` marks edges where the shirt is open.
+type Step = { to: V2; c?: V2; open?: boolean };
 type Cut = {
-  neckFront: number; // how far the front neckline drops below the back one
-  hem: number; // height of the hem
-  ease: number; // how far the fabric sits off the body where it touches it
-  width: number; // half width it falls to below the armpits (0 = follows the body)
-  front: number; // depth it falls to, front and back
-  back: number;
-  shoulder?: number; // extra width at the shoulders (dropped shoulder)
-  sleeve?: Sleeve;
-  hole?: Hole;
-  print: { y: number; w: number };
-  rib?: boolean;
+  neck: { side: V2; front: number; back: number }; // neck corner, and the height of the front and back neckline at the centre
+  right: Step[];
+  print: { y: number; w: number }; // centre height and width of the print
   color: string; // fabric colour
+  rib?: boolean;
+  depth: number; // how much the front bulges
 };
 
-// Shapes taken from videos of the real shirts being worn.
+// Outlines traced from videos of the real shirts being worn. Units: the shirts are about 2.7 tall.
 const CUTS: Record<TeeCut, Cut> = {
-  // Classic regular tee: loose, long (to the top of the thigh), sleeves halfway to the elbow.
+  // Classic regular tee: loose, long, sleeves halfway to the elbow.
   clasica: {
-    neckFront: 0.2, hem: -1.3, ease: 0.03, width: 0.92, front: 0.52, back: 0.41, shoulder: 0.03,
-    sleeve: { y: 0.9, angle: 0.5, length: 0.78, root: 0.37, end: 0.31 },
-    print: { y: 0.36, w: 1.2 },
+    neck: { side: [0.33, 1.36], front: 1.1, back: 1.3 },
+    right: [
+      { to: [0.95, 1.17], c: [0.66, 1.31] },
+      { to: [1.4, 0.66], c: [1.22, 0.98] },
+      { to: [1.1, 0.4], open: true },
+      { to: [0.9, 0.58], c: [0.98, 0.47] },
+      { to: [0.95, -1.3], c: [0.88, -0.3] },
+      { to: [0, -1.33], c: [0.5, -1.33], open: true },
+    ],
+    print: { y: 0.4, w: 1.36 },
     color: '#151413',
+    depth: 0.54,
   },
-  // Boxy oversized tee: very wide and cropped at the hip, dropped shoulders, wide sleeves to the elbow.
+  // Boxy oversized tee: very wide and cropped at the hip, dropped shoulders, wide sleeves.
   boxy: {
-    neckFront: 0.16, hem: -0.68, ease: 0.04, width: 1.14, front: 0.58, back: 0.46, shoulder: 0.14,
-    sleeve: { y: 0.76, angle: 0.6, length: 0.78, root: 0.48, end: 0.45 },
-    print: { y: 0.42, w: 1.2 },
+    neck: { side: [0.34, 1.33], front: 1.1, back: 1.27 },
+    right: [
+      { to: [1.12, 1.12], c: [0.74, 1.28] },
+      { to: [1.46, 0.44], c: [1.36, 0.86] },
+      { to: [1.12, 0.2], open: true },
+      { to: [1.07, 0.42], c: [1.08, 0.3] },
+      { to: [1.1, -0.72], c: [1.1, -0.2] },
+      { to: [0, -0.74], c: [0.55, -0.74], open: true },
+    ],
+    print: { y: 0.42, w: 1.36 },
     color: '#141312',
+    depth: 0.56,
   },
-  // Fitted tank, washed black with a green cast, crew neck and deep armholes.
+  // Fitted tank, washed black with a green cast: crew neck, wide straps, deep armholes, shaped waist.
   musculosa: {
-    neckFront: 0.17, hem: -1.05, ease: 0.016, width: 0, front: 0, back: 0,
-    hole: { y: 0.9, h: 0.42, w: 0.6 },
-    print: { y: 0.42, w: 1.18 },
-    rib: true,
+    neck: { side: [0.3, 1.37], front: 1.14, back: 1.32 },
+    right: [
+      { to: [0.6, 1.31], c: [0.45, 1.36] },
+      { to: [0.86, 0.6], c: [0.58, 0.78] },
+      { to: [0.8, -1.06], c: [0.7, -0.15] },
+      { to: [0, -1.09], c: [0.4, -1.09], open: true },
+    ],
+    print: { y: 0.42, w: 1.26 },
     color: '#262b28',
+    rib: true,
+    depth: 0.47,
   },
   // Oversized sleeveless tee (cut-off sleeves): square shoulders, straight wide body, very deep armholes.
   'sin-mangas': {
-    neckFront: 0.19, hem: -1.34, ease: 0.03, width: 1.02, front: 0.53, back: 0.42, shoulder: 0.04,
-    hole: { y: 0.6, h: 0.52, w: 0.36 },
-    print: { y: 0.38, w: 1.22 },
+    neck: { side: [0.33, 1.36], front: 1.1, back: 1.3 },
+    right: [
+      { to: [1.04, 1.16], c: [0.68, 1.3] },
+      { to: [1.02, 0.98], c: [1.05, 1.08] },
+      { to: [1.0, 0.22], c: [0.84, 0.55] },
+      { to: [1.02, -1.34], c: [1.0, -0.6] },
+      { to: [0, -1.36], c: [0.5, -1.36], open: true },
+    ],
+    print: { y: 0.38, w: 1.36 },
     color: '#141312',
+    depth: 0.54,
   },
 };
 
-const NECK_BACK = 1.34; // a crew neck sitting at the base of the neck
-const neckline = (cut: Cut, theta: number) => NECK_BACK - cut.neckFront * Math.pow((1 + Math.cos(theta)) / 2, 2.2);
-const ARMPIT = 0.78;
-const smooth = (e0: number, e1: number, x: number) => { const t = Math.max(0, Math.min(1, (x - e0) / (e1 - e0))); return t * t * (3 - 2 * t); };
+// ---- Outline --------------------------------------------------------------------------------------
 
-// A point of the shirt's surface at angle θ round the body and height y.
-function shirtPoint(cut: Cut, theta: number, y: number) {
-  const { a, f, b } = body(Math.min(TOP, Math.max(BOTTOM, y)));
-  let ga = a + cut.ease;
-  let gf = f + cut.ease;
-  let gb = b + cut.ease;
-  if (cut.shoulder) ga += cut.shoulder * smooth(1.34, 1.16, y) * smooth(0.6, 0.95, y);
-  if (cut.width) {
-    // Below the armpits loose fabric hangs straight instead of following the waist.
-    const k = smooth(ARMPIT + 0.12, ARMPIT - 0.2, y);
-    ga += (Math.max(ga, cut.width) - ga) * k;
-    gf += (Math.max(gf, cut.front) - gf) * k;
-    gb += (Math.max(gb, cut.back) - gb) * k;
-    // Soft vertical folds that grow towards the hem.
-    const fold = 0.014 * smooth(ARMPIT, cut.hem, y) * (Math.sin(theta * 7 + 0.6) + 0.6 * Math.sin(theta * 11 + 2.1));
-    ga += fold; gf += fold; gb += fold;
+type Poly = { pts: V2[]; open: boolean[] }; // open[i]: the edge from pts[i] to pts[i + 1]
+
+function sample(from: V2, s: Step, n: number): V2[] {
+  const out: V2[] = [];
+  for (let k = 1; k <= n; k++) {
+    const t = k / n;
+    if (!s.c) out.push([from[0] + (s.to[0] - from[0]) * t, from[1] + (s.to[1] - from[1]) * t]);
+    else {
+      const u = 1 - t;
+      out.push([u * u * from[0] + 2 * u * t * s.c[0] + t * t * s.to[0], u * u * from[1] + 2 * u * t * s.c[1] + t * t * s.to[1]]);
+    }
   }
-  const [x, z] = ring(theta, ga, gf, gb);
-  return new THREE.Vector3(x, y, z);
+  return out;
 }
 
-// ---- Geometry helpers --------------------------------------------------------------------------
+// The whole outline: neckline (front or back), then the right half, then the left half mirrored.
+function outline(cut: Cut, front: boolean): Poly {
+  const N = 18;
+  const neckY = front ? cut.neck.front : cut.neck.back;
+  const side = cut.neck.side;
+  const right: { p: V2; open: boolean }[] = [];
+  let at: V2 = [0, neckY];
+  const steps: Step[] = [
+    { to: side, c: front ? [side[0] * 0.95, neckY] : [side[0] * 0.8, neckY + 0.01], open: true },
+    ...cut.right,
+  ];
+  for (const s of steps) {
+    for (const p of sample(at, s, N)) right.push({ p, open: !!s.open });
+    at = s.to;
+  }
+  // right[i].open says whether the edge arriving at right[i] is open.
+  const pts: V2[] = [[0, neckY]];
+  const open: boolean[] = [];
+  for (const r of right) { open.push(r.open); pts.push(r.p); }
+  // Left half: walk back up the mirrored right half (skipping the hem centre, already there).
+  for (let i = right.length - 2; i >= 0; i--) {
+    open.push(right[i + 1].open);
+    pts.push([-right[i].p[0], right[i].p[1]]);
+  }
+  open.push(right[0].open); // back to the neck centre
+  return { pts, open };
+}
 
-type Grid = { pos: THREE.Vector3[]; keep: boolean[]; uv: number[] };
+function inside(poly: Poly, x: number, y: number) {
+  let c = false;
+  const p = poly.pts;
+  for (let i = 0, j = p.length - 1; i < p.length; j = i++) {
+    if ((p[i][1] > y) !== (p[j][1] > y) && x < ((p[j][0] - p[i][0]) * (y - p[i][1])) / (p[j][1] - p[i][1]) + p[i][0]) c = !c;
+  }
+  return c;
+}
 
-// Triangulate a nu × nv grid (closed round u), keeping triangles whose corners are all kept.
-function gridGeometry(nu: number, nv: number, g: Grid, flip = false) {
+// Nearest point on the outline's edges (optionally only the closed ones) and its distance.
+function nearest(poly: Poly, x: number, y: number, closedOnly: boolean): { d: number; p: V2 } {
+  let best = Infinity;
+  let bp: V2 = [x, y];
+  const p = poly.pts;
+  for (let i = 0; i < p.length; i++) {
+    if (closedOnly && poly.open[i]) continue;
+    const a = p[i], b = p[(i + 1) % p.length];
+    const dx = b[0] - a[0], dy = b[1] - a[1];
+    const l = dx * dx + dy * dy;
+    const t = l ? Math.max(0, Math.min(1, ((x - a[0]) * dx + (y - a[1]) * dy) / l)) : 0;
+    const qx = a[0] + dx * t, qy = a[1] + dy * t;
+    const d = (x - qx) ** 2 + (y - qy) ** 2;
+    if (d < best) { best = d; bp = [qx, qy]; }
+  }
+  return { d: Math.sqrt(best), p: bp };
+}
+
+// ---- Panels ----------------------------------------------------------------------------------------
+
+const X0 = -1.62, X1 = 1.62, Y0 = -1.42, Y1 = 1.44;
+const NX = 190, NY = 170;
+const ROUND = 0.66; // how far in from a seam the panel reaches its full depth
+
+// One panel (front: +z, back: -z) as a grid clipped to the outline; points just outside are moved
+// onto the outline so the edge is smooth. Depth comes from the distance to the closed seams, which the
+// front and back share, so the two panels meet there.
+function panel(cut: Cut, front: boolean) {
+  const poly = outline(cut, front);
+  const seams = outline(cut, false); // seams are the same for both; the back outline has every one
+  const cw = (X1 - X0) / (NX - 1);
+  const ch = (Y1 - Y0) / (NY - 1);
+  const ins: boolean[] = [];
+  for (let j = 0; j < NY; j++) for (let i = 0; i < NX; i++) ins.push(inside(poly, X0 + i * cw, Y1 - j * ch));
+  const pos: number[] = [];
+  const uv: number[] = [];
+  const idx = new Int32Array(NX * NY).fill(-1);
+  const D = front ? cut.depth : cut.depth * 0.85;
+  for (let j = 0; j < NY; j++) {
+    for (let i = 0; i < NX; i++) {
+      const k = j * NX + i;
+      let x = X0 + i * cw;
+      let y = Y1 - j * ch;
+      if (!ins[k]) {
+        const near = (i > 0 && ins[k - 1]) || (i < NX - 1 && ins[k + 1]) || (j > 0 && ins[k - NX]) || (j < NY - 1 && ins[k + NX]);
+        if (!near) continue;
+        const n = nearest(poly, x, y, false);
+        if (n.d > 1.6 * Math.max(cw, ch)) continue;
+        [x, y] = n.p;
+      }
+      const d = nearest(seams, x, y, true).d;
+      const t = Math.min(1, d / ROUND);
+      // Rounded towards the seams, and a hair past them, so front and back overlap there and no gap shows.
+      let z = D * Math.sqrt(1 - (1 - t) * (1 - t)) - 0.02 * (1 - t);
+      // Soft wrinkles, stronger away from the seams.
+      z += 0.012 * t * (Math.sin(x * 7.3 + y * 3.1) * Math.sin(y * 5.7 - x * 1.3) + 0.5 * Math.sin(x * 13 - y * 9));
+      idx[k] = pos.length / 3;
+      pos.push(x, y, front ? z : -z);
+      uv.push((x - X0) / (X1 - X0), (y - Y0) / (Y1 - Y0));
+    }
+  }
   const index: number[] = [];
-  const id = (i: number, j: number) => j * nu + (i % nu);
-  for (let j = 0; j < nv - 1; j++) {
-    for (let i = 0; i < nu; i++) {
-      const a = id(i, j), b = id(i + 1, j), c = id(i, j + 1), d = id(i + 1, j + 1);
-      // Faces point outwards (u goes left to right seen from the front, v goes down).
-      if (g.keep[a] && g.keep[b] && g.keep[d]) flip ? index.push(a, b, d) : index.push(a, d, b);
-      if (g.keep[a] && g.keep[d] && g.keep[c]) flip ? index.push(a, d, c) : index.push(a, c, d);
+  for (let j = 0; j < NY - 1; j++) {
+    for (let i = 0; i < NX - 1; i++) {
+      const a = idx[j * NX + i], b = idx[j * NX + i + 1], c = idx[(j + 1) * NX + i], d = idx[(j + 1) * NX + i + 1];
+      const tri = (p: number, q: number, r: number) => { if (p >= 0 && q >= 0 && r >= 0) front ? index.push(p, r, q) : index.push(p, q, r); };
+      // a b / c d, rows go down: (a, c, b) faces +z.
+      tri(a, b, d); tri(a, d, c);
     }
   }
   const geo = new THREE.BufferGeometry();
-  geo.setAttribute('position', new THREE.Float32BufferAttribute(g.pos.flatMap((p) => [p.x, p.y, p.z]), 3));
-  geo.setAttribute('uv', new THREE.Float32BufferAttribute(g.uv, 2));
+  geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+  geo.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2));
   geo.setIndex(index);
   geo.computeVertexNormals();
-  return geo;
+  return { geo, poly };
 }
 
 function tube(points: THREE.Vector3[], radius: number, closed: boolean, mat: THREE.Material) {
   const curve = new THREE.CatmullRomCurve3(points, closed);
-  return new THREE.Mesh(new THREE.TubeGeometry(curve, Math.max(32, points.length), radius, 8, closed), mat);
+  return new THREE.Mesh(new THREE.TubeGeometry(curve, Math.max(32, points.length * 2), radius, 8, closed), mat);
 }
 
 // Knit texture as a normal map: fine noise, or vertical ribs for the tank.
@@ -205,115 +259,55 @@ function knitNormal(rib: boolean) {
 
 // ---- Building the scene ------------------------------------------------------------------------
 
+// Height of a panel at (x, y): read from the panel's own geometry (nearest vertex).
+function heightAt(geo: THREE.BufferGeometry, x: number, y: number) {
+  const p = geo.getAttribute('position');
+  let best = Infinity, z = 0;
+  for (let i = 0; i < p.count; i++) {
+    const d = (p.getX(i) - x) ** 2 + (p.getY(i) - y) ** 2;
+    if (d < best) { best = d; z = p.getZ(i); }
+  }
+  return z;
+}
+
 function shirt(cutName: TeeCut, print: THREE.Texture | null) {
   const cut = CUTS[cutName];
   const g = new THREE.Group();
   const normalMap = knitNormal(!!cut.rib);
   const outside = new THREE.MeshStandardMaterial({
-    color: cut.color, roughness: 0.93,
-    normalMap, normalScale: new THREE.Vector2(0.4, 0.4),
+    color: cut.color, roughness: 0.9,
+    normalMap, normalScale: new THREE.Vector2(0.35, 0.35),
   });
-  // The inside of the shirt, seen through the neck and armholes: darker, as it gets less light.
-  const inside = new THREE.MeshStandardMaterial({ color: '#0a0908', roughness: 1, side: THREE.BackSide });
-  const cloth = (geo: THREE.BufferGeometry) => { const m = new THREE.Group(); m.add(new THREE.Mesh(geo, outside), new THREE.Mesh(geo, inside)); return m; };
-  const trim = new THREE.MeshStandardMaterial({ color: new THREE.Color(cut.color).multiplyScalar(0.92), roughness: 0.88 });
+  // The inside of the shirt, seen through the neck, sleeves and hem: darker, as it gets less light.
+  const inside = new THREE.MeshStandardMaterial({ color: '#070606', roughness: 1, side: THREE.BackSide });
+  const trim = new THREE.MeshStandardMaterial({ color: new THREE.Color(cut.color).multiplyScalar(0.9), roughness: 0.85 });
 
-  // Body: rows from the neckline down to the hem, columns round the body.
-  const NU = 200;
-  const NV = 150;
-  const hole = cut.hole;
-  const holeBand = hole ? 1.8 * Math.max(TAU / NU / hole.w, (NECK_BACK - cut.hem) / NV / hole.h) : 0;
-  const grid: Grid = { pos: [], keep: [], uv: [] };
-  for (let j = 0; j < NV; j++) {
-    const v = j / (NV - 1);
-    for (let i = 0; i < NU; i++) {
-      let th = (i / NU) * TAU - Math.PI; // -π..π, 0 = front
-      const top = neckline(cut, th);
-      let y = top + (cut.hem - top) * Math.pow(v, 1.15);
-      let keep = true;
-      if (hole) {
-        // Armholes at both sides; points just inside the hole are moved onto its edge, so the edge is smooth.
-        const side = th >= 0 ? SIDE : -SIDE;
-        const du = (th - side) / hole.w;
-        const dv = (y - hole.y) / hole.h;
-        const r = Math.hypot(du, dv);
-        if (r < 1) {
-          if (r > 1 - holeBand) {
-            th = side + (du / r) * hole.w;
-            y = hole.y + (dv / r) * hole.h;
-          } else keep = false;
-        }
-      }
-      grid.pos.push(shirtPoint(cut, th, y));
-      grid.keep.push(keep);
-      grid.uv.push(i / NU, v);
+  const fr = panel(cut, true);
+  const bk = panel(cut, false);
+  for (const geo of [fr.geo, bk.geo]) g.add(new THREE.Mesh(geo, outside), new THREE.Mesh(geo, inside));
+
+  // Ribbed bands along the open edges: collar (front and back), hem, sleeve ends.
+  for (const [pp, geo] of [[fr.poly, fr.geo], [bk.poly, bk.geo]] as const) {
+    let run: THREE.Vector3[] = [];
+    const flush = (isNeck: boolean) => { if (run.length > 2) g.add(tube(run, isNeck ? (cut.rib ? 0.024 : 0.03) : 0.012, false, trim)); run = []; };
+    let neckRun = true;
+    for (let i = 0; i < pp.pts.length; i++) {
+      const a = pp.pts[i];
+      if (pp.open[i]) {
+        if (!run.length) { neckRun = a[1] > 0.9; run.push(new THREE.Vector3(a[0], a[1], heightAt(geo, a[0], a[1]))); }
+        const b = pp.pts[(i + 1) % pp.pts.length];
+        run.push(new THREE.Vector3(b[0], b[1], heightAt(geo, b[0], b[1])));
+      } else flush(neckRun);
     }
-  }
-  const bodyGeo = gridGeometry(NU, NV, grid);
-  g.add(cloth(bodyGeo));
-
-  // Collar rib along the neckline, and a narrow hem.
-  const out = (p: THREE.Vector3, d: number) => { const n = new THREE.Vector3(p.x, 0, p.z).normalize(); return p.clone().addScaledVector(n, d); };
-  const neckPts: THREE.Vector3[] = [];
-  const hemPts: THREE.Vector3[] = [];
-  for (let i = 0; i < 96; i++) {
-    const th = (i / 96) * TAU - Math.PI;
-    neckPts.push(out(shirtPoint(cut, th, neckline(cut, th)), 0.012));
-    hemPts.push(out(shirtPoint(cut, th, cut.hem), 0.004));
-  }
-  g.add(tube(neckPts, cut.rib ? 0.022 : 0.026, true, trim), tube(hemPts, 0.014, true, trim));
-
-  if (hole) {
-    // Binding round each armhole.
-    for (const side of [SIDE, -SIDE]) {
-      const pts: THREE.Vector3[] = [];
-      for (let i = 0; i < 64; i++) {
-        const a = (i / 64) * TAU;
-        pts.push(out(shirtPoint(cut, side + Math.cos(a) * hole.w, hole.y + Math.sin(a) * hole.h), 0.006));
-      }
-      g.add(tube(pts, 0.02, true, trim));
-    }
-  }
-
-  if (cut.sleeve) {
-    // Sleeves: slightly flattened tubes from inside the shoulder, out and down.
-    const s = cut.sleeve;
-    const shoulder = shirtPoint(cut, SIDE, s.y).x;
-    for (const dir of [1, -1]) {
-      const d = new THREE.Vector3(dir * Math.sin(s.angle), -Math.cos(s.angle), 0);
-      const up = new THREE.Vector3(Math.cos(s.angle), dir * Math.sin(s.angle), 0).multiplyScalar(dir); // perpendicular in the xy plane
-      const zAxis = new THREE.Vector3(0, 0, 1);
-      const root = new THREE.Vector3(dir * (shoulder - s.root * 0.75), s.y, 0);
-      const SU = 48;
-      const SV = 24;
-      const sg: Grid = { pos: [], keep: [], uv: [] };
-      for (let j = 0; j < SV; j++) {
-        const t = j / (SV - 1);
-        const r = s.root + (s.end - s.root) * t;
-        const c = root.clone().addScaledVector(d, s.length * t);
-        for (let i = 0; i < SU; i++) {
-          const a = (i / SU) * TAU;
-          const wob = 1 + 0.03 * Math.sin(a * 3 + t * 2) * t;
-          const p = c.clone()
-            .addScaledVector(up, Math.cos(a) * r * wob)
-            .addScaledVector(zAxis, Math.sin(a) * r * 0.82 * wob);
-          sg.pos.push(p);
-          sg.keep.push(true);
-          sg.uv.push(i / SU, t);
-        }
-      }
-      g.add(cloth(gridGeometry(SU, SV, sg, dir < 0)));
-      const cuff: THREE.Vector3[] = sg.pos.slice((SV - 1) * SU);
-      g.add(tube(cuff, 0.016, true, trim));
-    }
+    flush(neckRun);
   }
 
   if (print) {
-    // The print: the front of the body again, a hair above the fabric, mapped onto the print's rectangle.
+    // The print: the front panel again, a hair above the fabric, mapped onto the print's rectangle.
     const aspect = print.image.width / print.image.height;
     const w = cut.print.w;
     const h = w / aspect;
-    const p = bodyGeo.clone();
+    const p = fr.geo.clone();
     const pos = p.getAttribute('position');
     const nrm = p.getAttribute('normal');
     const uv = p.getAttribute('uv');
@@ -321,20 +315,17 @@ function shirt(cutName: TeeCut, print: THREE.Texture | null) {
       const x = pos.getX(i);
       const y = pos.getY(i);
       uv.setXY(i, (x + w / 2) / w, (y - (cut.print.y - h / 2)) / h);
-      pos.setXYZ(i, x + nrm.getX(i) * 0.004, y + nrm.getY(i) * 0.004, pos.getZ(i) + nrm.getZ(i) * 0.004);
+      pos.setXYZ(i, x + nrm.getX(i) * 0.003, y + nrm.getY(i) * 0.003, pos.getZ(i) + nrm.getZ(i) * 0.003);
     }
     const src = p.getIndex()!.array;
     const keep: number[] = [];
-    const onPrint = (i: number) => {
-      const u = uv.getX(i), v = uv.getY(i);
-      return pos.getZ(i) > 0 && u > -0.02 && u < 1.02 && v > -0.02 && v < 1.02;
-    };
+    const onPrint = (i: number) => { const u = uv.getX(i), v = uv.getY(i); return u > -0.02 && u < 1.02 && v > -0.02 && v < 1.02; };
     for (let i = 0; i < src.length; i += 3) if (onPrint(src[i]) && onPrint(src[i + 1]) && onPrint(src[i + 2])) keep.push(src[i], src[i + 1], src[i + 2]);
     p.setIndex(keep);
     const ink = new THREE.MeshStandardMaterial({
-      map: print, transparent: true, alphaTest: 0.04, roughness: 0.82, depthWrite: false,
+      map: print, transparent: true, alphaTest: 0.04, roughness: 0.8, depthWrite: false,
       polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2,
-      normalMap, normalScale: new THREE.Vector2(0.15, 0.15),
+      normalMap, normalScale: new THREE.Vector2(0.12, 0.12),
     });
     g.add(new THREE.Mesh(p, ink));
   }
@@ -342,14 +333,11 @@ function shirt(cutName: TeeCut, print: THREE.Texture | null) {
 }
 
 function buildTee(cut: TeeCut, print: THREE.Texture | null) {
-  // "Invisible mannequin": the shirt keeps the shape of the body it's on, but the body isn't shown.
   const group = new THREE.Group();
   group.add(shirt(cut, print));
   // The same frame for every cut, so a cropped shirt looks shorter than a long one.
-  const top = NECK_BACK + 0.26;
-  const bottom = -1.46;
-  const size = new THREE.Vector3(3.0, top - bottom, 1);
-  group.position.y = -(top + bottom) / 2;
+  const size = new THREE.Vector3(X1 - X0, Y1 - Y0, 1);
+  group.position.y = -(Y1 + Y0) / 2;
   const holder = new THREE.Group();
   holder.add(group);
   return { group: holder, size };
@@ -403,16 +391,17 @@ async function stageFor(cut: TeeCut): Promise<Stage | null> {
   const scene = new THREE.Scene();
   const { group, size } = buildTee(cut, print);
   scene.add(group);
-  scene.add(new THREE.HemisphereLight('#f3eee2', '#1a1712', 1.15));
-  const key = new THREE.DirectionalLight('#fff4e0', 2.4);
-  key.position.set(2.5, 3, 5);
-  scene.add(key);
-  // Rim lights from behind, so the black shirt stands out from the dark card.
-  const rimL = new THREE.DirectionalLight('#c9a227', 2.2);
+  // Studio light, like a product photo: a big soft key from the front, a fill, and rims from behind.
+  scene.add(new THREE.HemisphereLight('#ffffff', '#3a3530', 1.6));
+  const key = new THREE.DirectionalLight('#ffffff', 3.2);
+  key.position.set(-2, 3, 5);
+  const fill = new THREE.DirectionalLight('#fff6ea', 1.4);
+  fill.position.set(4, 0.5, 3);
+  const rimL = new THREE.DirectionalLight('#ffffff', 2.4);
   rimL.position.set(-4, 2, -3);
-  const rimR = new THREE.DirectionalLight('#ece7dc', 1.6);
+  const rimR = new THREE.DirectionalLight('#ffffff', 2.0);
   rimR.position.set(4, 1, -3);
-  scene.add(rimL, rimR);
+  scene.add(key, fill, rimL, rimR);
   const camera = new THREE.PerspectiveCamera(26, 0.8, 0.1, 100);
   const stage = { scene, camera, tee: group, size };
   stages.set(cut, stage);
